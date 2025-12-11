@@ -65,16 +65,17 @@ const AuthPage = () => {
                 try {
                   login(
                     { email: values.email, password: values.password },
-                    {
-                      onSuccess: (data) => {
-                        console.log(data, "login data");
-                        toast.success("Login successful!");
-                      },
-                      onError: (error) => {
-                        console.error("Login Error:", error);
-                        toast.error(`Login failed: ${error.message}`);
-                      },
-                    }
+                    // {
+                    //   onSuccess: (data) => {
+                    //     console.log(data, "login data");
+                    //     toast.success("Login successful!");
+                        
+                    //   },
+                    //   onError: (error) => {
+                    //     console.error("Login Error:", error);
+                    //     toast.error(`Login failed: ${error.message}`);
+                    //   },
+                    // }
                   );
                 } catch (err) {
                   toast.error("An unexpected error occurred");

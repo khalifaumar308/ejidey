@@ -13,27 +13,27 @@ import type {
   TemplatesResponse,
 } from "../types/TypeChecks";
 import * as api from "../services/base";
-import { redirect } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 export const useLoginMutation = () => {
   const queryClient = useQueryClient();
-
+  const navigate = useNavigate()
   return useMutation({
     mutationFn: (data: { email: string; password: string }) =>
       api.login(data.email, data.password),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["users"] });
-      console.log("Login Data:", data);
       localStorage.setItem("auth", JSON.stringify(data));
-      console.log(data, "login mutation data");
       // Apply accent immediately after login if provided
       const accent = data?.user?.accentColor || data?.school?.accentColor;
       if (accent) applyAccent(accent);
       const role = data?.user?.role || ""
+      console.log(role, "roleeee")
       if (role === "SuperAdmin") {
-        redirect('/super-admin/dashboard')
+        console.log("innnnnnnnnnnnn")
+        return navigate('/super-admin/dashboard')
       }
-      redirect('/dashboard')
+      return navigate('/dashboard')
     },
   });
 };
