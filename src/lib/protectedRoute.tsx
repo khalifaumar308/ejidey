@@ -1,9 +1,9 @@
 import { Outlet, Navigate, useLocation } from "react-router";
 
 const roleHomePages: Record<string, string> = {
-  Admin: "/Dashboard",
-  Teacher: "/TeacherDashboard",
-  Parent: "/ParentDashboard",
+  Admin: "/dashboard",
+  Teacher: "/teacher-dashboard",
+  Parent: "/parent-dashboard",
 };
 
 const ProtectedRoutes = () => {
@@ -18,7 +18,7 @@ const ProtectedRoutes = () => {
 
   // If user landed at root "/", redirect using role
   if (location.pathname === "/") {
-    const defaultPage = roleHomePages[user.role] || "/Dashboard";
+    const defaultPage = roleHomePages[user.role] || "/dashboard";
     return <Navigate to={defaultPage} replace />;
   }
 

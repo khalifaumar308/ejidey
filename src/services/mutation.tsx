@@ -13,6 +13,7 @@ import type {
   TemplatesResponse,
 } from "../types/TypeChecks";
 import * as api from "../services/base";
+import { redirect } from "react-router-dom";
 
 export const useLoginMutation = () => {
   const queryClient = useQueryClient();
@@ -28,7 +29,11 @@ export const useLoginMutation = () => {
       // Apply accent immediately after login if provided
       const accent = data?.user?.accentColor || data?.school?.accentColor;
       if (accent) applyAccent(accent);
-      window.location.href = "/";
+      const role = data?.user?.role || ""
+      if (role === "SuperAdmin") {
+        redirect('/super-admin/dashboard')
+      }
+      redirect('/dashboard')
     },
   });
 };

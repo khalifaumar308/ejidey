@@ -26,13 +26,13 @@ const menuItems: {
   },
   {
     name: "TeacherDashboard",
-    path: "TeacherDashboard",
+    path: "teacher-dashboard",
     icon: Home,
     requiredPermissions: "view:TeacherDashboard",
   },
   {
     name: "ParentDashboard",
-    path: "ParentDashboard",
+    path: "parent-dashboard",
     icon: Home,
     requiredPermissions: "view:ParentDashboard",
   },

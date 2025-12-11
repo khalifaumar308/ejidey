@@ -38,9 +38,9 @@ function App() {
           {/* Regular Layout Routes */}
           <Route path="/" element={<MainLayout />}>
             <Route index element={<div>Home Page</div>} />
-            <Route path="Dashboard" element={<AdminDashboard />} />
-            <Route path="TeacherDashboard" element={<TeacherDashboard />} />
-            <Route path="ParentDashboard" element={<TeacherDashboard />} />
+            <Route path="dashboard" element={<AdminDashboard />} />
+            <Route path="teacher-dashboard" element={<TeacherDashboard />} />
+            <Route path="parent-dashboard" element={<TeacherDashboard />} />
             <Route path="Profile/:id" element={<ProfilePage />} />
             <Route path="Users" element={<Users />} />
             <Route path="Users/:id" element={<Userdetails />} />
