@@ -129,7 +129,7 @@ const TopBar = ({ toggleSidebar }: TopBarProps = {}) => {
       {/* LEFT SECTION - Logo/Title for mobile */}
       <div className="flex items-center">
         <h2 className="font-bold text-lg md:text-xl text-(--text-dark) md:hidden">
-          Kays School
+          Ejidey School
         </h2>
       </div>
 

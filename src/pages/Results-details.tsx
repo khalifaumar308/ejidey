@@ -69,7 +69,7 @@ const ResultDetails = () => {
 
   // School Information
   const schoolInfo = {
-    name: "KAYS NURSERY AND PRIMARY SCHOOL",
+    name: "EJIDEY SCHOOL",
     address: "5, Fasehun Close, Off Nathan Street, Surulere, Lagos",
     logo: template?.media?.schoolLogo || "/src/assets/logo.png",
   };

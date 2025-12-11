@@ -129,7 +129,7 @@ const SideBar = ({ open, setOpen }: SideBarProps) => {
             {/* School Info */}
             <div className="mt-4">
               <h3 className="font-bold text-(--text-dark) text-lg truncate">
-                {UserObject?.school?.name || "Kays School"}
+                {UserObject?.school?.name || "Ejidey School"}
               </h3>
               <p className="text-xs text-(--text-gray) mt-1">
                 {user?.role || "User"}

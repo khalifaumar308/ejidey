@@ -2,7 +2,6 @@ import { toast } from "react-hot-toast";
 import { useLoginMutation } from "../services/mutation";
 import { useState } from "react";
 import { Formik, Form, Field } from "formik";
-import logo from "../assets/logo.png";
 import { Eye, EyeOff, LogIn, Mail, Lock, Shield } from "lucide-react";
 
 const AuthPage = () => {
@@ -36,7 +35,7 @@ const AuthPage = () => {
                 <div className="absolute inset-0 bg-blue-400/30 blur-lg rounded-full" />
                 <div className="relative w-20 sm:w-24 h-20 sm:h-24 bg-white rounded-2xl sm:rounded-3xl p-2 sm:p-3 shadow-2xl border border-blue-200/50 flex items-center justify-center">
                   <img
-                    src={logo}
+                    src='/hmslogo.jpeg'
                     alt="School Logo"
                     className="w-full h-full object-contain"
                   />
