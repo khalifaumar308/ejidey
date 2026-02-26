@@ -16,7 +16,7 @@ import type {
 } from "../types/TypeChecks";
 const api = axios.create({
   // baseURL: "http://localhost:5000/api/",
-  baseURL: "skool-ms-server.netlify.app/api/",
+  baseURL: "https://skool-ms-server.onrender.com/api/",
   headers: {
     "Content-Type": "application/json",
   },
