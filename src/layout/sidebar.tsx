@@ -10,6 +10,7 @@ import {
   School,
   UserCircle,
   ChevronLeft,
+  Sparkles,
 } from "lucide-react";
 
 const menuItems: {
@@ -71,6 +72,12 @@ const menuItems: {
     path: "Template",
     icon: FileChartColumnIncreasing,
     requiredPermissions: "manage:templates",
+  },
+  {
+    name: "AI Generation",
+    path: "AIGeneration",
+    icon: Sparkles,
+    requiredPermissions: "view:aigenerations",
   },
 ];
 

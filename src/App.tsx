@@ -26,6 +26,7 @@ import AdminDashboard from "./pages/adminDashboard";
 import PrimaryTemplate from "./pages/Template/primaryTemplate";
 import EditPrimaryTemplate from "./pages/Template/edit TemplatePrimary";
 import SuperAdminDashboard from "./pages/superAdminDashboard";
+import AIGenerationPage from "./pages/AIGeneration";
 function App() {
   return (
     <main>
@@ -52,6 +53,7 @@ function App() {
             <Route path="Classes/template/:id" element={<AssignTemplate />} />
             <Route path="Students" element={<Studentpage />} />
             <Route path="Students/:id" element={<StudentDetails />} />
+            <Route path="AIGeneration" element={<AIGenerationPage />} />
             <Route path="CreateTemplate" element={<CreateTemplate />} />
             <Route path="Template" element={<TemplatePage />} />
             <Route path="Template/edit/:id" element={<EditNurseryTemplate />} />

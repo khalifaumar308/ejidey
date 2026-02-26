@@ -445,3 +445,32 @@ export interface NotificationResponse {
 }
 
 // =======================NEW TYPES =======================
+
+export interface AIGeneration {
+  _id: string;
+  className: string; 
+  user: string; // Reference to User who initiated the generation
+  subject: string; // Reference to Subject
+  topic: string; // Reference to Template
+  responce: string; // The generated content
+  status: "pending" | "completed" | "failed"; // Status of the generation process
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AIGenerationRequest {
+    subject: string;
+    topic: string;
+    classLevel?: string;
+    ageRange?: string;
+    periods?: string;
+    learningObjectives?: string;
+    previousKnowledge?: string;
+    content?: string;
+    teachingMethods?: string;
+    instructionalMaterials?: string;
+    evaluation?: string;
+    assignment?: string;
+    model?: string;
+    outputType?: string;
+}

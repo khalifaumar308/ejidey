@@ -11,9 +11,11 @@ import type {
   GetUserByIdResponse,
   TemplatesResponse,
   AddResultResponse,
+  AIGenerationRequest,
+  AIGeneration,
 } from "../types/TypeChecks";
 const api = axios.create({
-  baseURL: "https://skool-ms-server.onrender.com/api/",
+  baseURL: "http://localhost:5000/api/",
   headers: {
     "Content-Type": "application/json",
   },
@@ -391,3 +393,24 @@ export const createSchool = async (data: FormData) => {
   });
   return response.data;
 };
+
+// aigeneration routes
+export const generateLessonPlanNote = async (data: AIGenerationRequest) => {
+  const response = await api.post<AIGeneration>("/aigenerations/", data);
+  return response.data;
+}
+
+export const fetchAIGenerations = async () => {
+  const response = await api.get<AIGeneration[]>("/aigenerations/");
+  return response.data;
+}
+
+export const fetchAIGenerationById = async (id: string) => {
+  const response = await api.get<AIGeneration>(`/aigenerations/${id}`);
+  return response.data;
+}
+
+export const deleteAIGeneration = async (id: string) => {
+  const response = await api.delete(`/aigenerations/${id}`);
+  return response.data;
+}

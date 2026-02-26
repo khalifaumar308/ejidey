@@ -9,6 +9,9 @@ const ROLES = {
     "manage:attendance",
     "manage:results",
     "manage:templates",
+    "view:aigenerations",
+    "add:aigenerations",
+    "delete:aigenerations",
 
     // Class MANAGEMENT
     "edit_delete:classdetails",
@@ -26,6 +29,9 @@ const ROLES = {
     "view:subjects",
     "manage:templates",
     "manage:school",
+    "view:aigenerations",
+    "add:aigenerations",
+    "delete:aigenerations",
 
     // USER MANAGEMENT
     "edit:profile",

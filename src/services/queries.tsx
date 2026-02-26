@@ -118,3 +118,21 @@ export const useFetchSuperAdminSchools = () => {
   });
 };
 
+// ======================= AI GENERATION QUERIES =======================
+
+export const useFetchAIGenerations = () => {
+  return useQuery({
+    queryKey: ["aigenerations"],
+    queryFn: api.fetchAIGenerations,
+  });
+};
+
+export const useFetchAIGenerationById = (id: string) => {
+  return useQuery({
+    queryKey: ["aigeneration", id],
+    queryFn: () => api.fetchAIGenerationById(id),
+    enabled: !!id,
+  });
+};
+
+

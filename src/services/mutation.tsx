@@ -11,6 +11,7 @@ import type {
   TemplatePayload,
   IResultPayload,
   TemplatesResponse,
+  AIGenerationRequest,
 } from "../types/TypeChecks";
 import * as api from "../services/base";
 import { useNavigate } from "react-router-dom";
@@ -687,6 +688,47 @@ export const useCreateSchoolMutation = () => {
         err.message ||
         "Unknown error";
       toast.error(`Creation failed: ${message}`);
+    },
+  });
+}
+
+//AIGENERATION MUTATIONS
+export const useCreateAIGenerationMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: AIGenerationRequest) => api.generateLessonPlanNote(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["aigenerations"] });
+      toast.success("AI Generation created successfully!");
+    },
+    onError: (error) => {
+      const err = error as AxiosError<{ message?: string }>;
+      const message =
+        err.response?.data?.message ||
+        err.response?.data ||
+        err.message ||
+        "Unknown error";
+      toast.error(`AI Generation creation failed: ${message}`);
+    },
+  });
+};
+
+export const useDeleteAIGenerationMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.deleteAIGeneration(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["aigenerations"] });
+      toast.success("AI Generation deleted successfully!");
+    },
+    onError: (error) => {
+      const err = error as AxiosError<{ message?: string }>;
+      const message =
+        err.response?.data?.message ||
+        err.response?.data || 
+        err.message ||
+        "Unknown error";
+      toast.error(`AI Generation deletion failed: ${message}`);
     },
   });
 }
