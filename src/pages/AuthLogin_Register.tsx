@@ -67,7 +67,7 @@ const AuthPage = () => {
                     { email: values.email, password: values.password },
                     // {
                     //   onSuccess: (data) => {
-                    //     console.log(data, "login data");
+                    //     // console.log(data, "login data");
                     //     toast.success("Login successful!");
                         
                     //   },

@@ -1,0 +1,1 @@
+export   const defaultImage = "https://placehold.co/150?text=No\nImage";

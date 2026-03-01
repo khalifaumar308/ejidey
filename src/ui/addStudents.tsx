@@ -37,8 +37,8 @@ const AddStudentModal = ({ onClose }: AddStudentModalProps) => {
   const classesData = classesDataquery?.data || [];
   const usersData = usersDataquery?.data || [];
 
-  console.log("Classes Data:", classesData);
-  console.log("Users Data:", usersData);
+  // console.log("Classes Data:", classesData);
+  // console.log("Users Data:", usersData);
 
   const initialValues = {
     name: "",
@@ -72,7 +72,7 @@ const AddStudentModal = ({ onClose }: AddStudentModalProps) => {
         <Formik
           initialValues={initialValues}
           onSubmit={(values) => {
-            console.log(values);
+            // console.log(values);
             createStudent(values);
             onClose();
           }}

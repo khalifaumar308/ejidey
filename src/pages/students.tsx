@@ -66,7 +66,7 @@ const Studentpage = () => {
     return matchesSearch && matchesGender && matchesStatus && matchClass;
   });
 
-  console.log("srudents", studentsData);
+  // console.log("srudents", studentsData);
   const getInitials = (name: string) => {
     return name
       .split(" ")

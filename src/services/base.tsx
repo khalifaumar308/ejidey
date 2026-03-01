@@ -13,10 +13,11 @@ import type {
   AddResultResponse,
   AIGenerationRequest,
   AIGeneration,
+  ICurrentUser,
 } from "../types/TypeChecks";
 const api = axios.create({
-  // baseURL: "http://localhost:5000/api/",
-  baseURL: "https://skool-ms-server.onrender.com/api/",
+  baseURL: "http://localhost:5000/api/",
+  // baseURL: "https://skool-ms-server.onrender.com/api/",
   headers: {
     "Content-Type": "application/json",
   },
@@ -41,7 +42,7 @@ api.interceptors.request.use(
 //   (response) => response,
 //   async (error) => {
 //     const prevRequest = error.config;
-//     console.log(error?.response, "reps");
+//     // console.log(error?.response, "reps");
 //     if (error?.response?.status === 401 && !prevRequest?.sent) {
 //       localStorage.removeItem("auth");
 //       window.location.href = "/login";
@@ -150,6 +151,16 @@ export const createClass = async (data: IClassPayload) => {
   return response.data;
 };
 
+export async function getCurrentUser(): Promise<ICurrentUser | null> {
+  try {
+    const response = await api.get('/auth/me');
+    return response.data.data;
+  } catch (error) {
+    console.warn('User is not authenticated:', error);
+    return null;
+  }
+}
+
 export const getClssById = async (id: string) => {
   const response = await api.get(`/classes/${id}`);
   return response.data;
@@ -158,7 +169,7 @@ export const updateClassById = async (
   id: string,
   data: Partial<IClassPayload>
 ) => {
-  console.log("Updating class with ID:", id, "Data:", data);
+  // console.log("Updating class with ID:", id, "Data:", data);
   const response = await api.patch(`/classes/${id}`, data);
   return response.data;
 };

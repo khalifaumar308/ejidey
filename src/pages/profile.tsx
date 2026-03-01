@@ -64,7 +64,7 @@ const ProfilePage = () => {
   }, [userquery?.data]);
 
   const handleSave = () => {
-    console.log("Saving profile:", formData);
+    // console.log("Saving profile:", formData);
     setIsEditing(false);
     setIsChangingPassword(false);
   };
@@ -104,7 +104,7 @@ const ProfilePage = () => {
     const file = event.target.files?.[0];
     if (!file) return;
     const payload = { file, userId: id!, type: "profilePhoto" };
-    console.log("Uploading profile photo with payload:", payload);
+    // console.log("Uploading profile photo with payload:", payload);
 
     uploadImage(payload, {
       onSuccess: (data) => {
@@ -373,7 +373,7 @@ const ProfilePage = () => {
                       oldPassword: values.oldPassword,
                       newPassword: values.newPassword,
                     };
-                    console.log("Password Change Payload:", payload);
+                    // console.log("Password Change Payload:", payload);
                     changePassword(payload);
                   }}
                 >

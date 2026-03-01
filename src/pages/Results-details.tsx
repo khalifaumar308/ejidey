@@ -9,6 +9,7 @@ import {
   PDFViewer,
   Image,
 } from "@react-pdf/renderer";
+import type { ISchool } from "../types/TypeChecks";
 
 interface SubjectScore {
   midterm: string;
@@ -43,13 +44,16 @@ const ResultDetails = () => {
         <div className="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
       </div>
     );
-
+  console.log(resultDataQuery?.data, "Fetched Result Data");
   const resultData = resultDataQuery?.data;
   const parsedData = JSON.parse(resultData?.data || "{}");
   const student = resultData?.studentId;
   const template = resultData?.template;
   const teacher = resultData?.teacherId;
   const classInfo = resultData?.classId;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const schoolInfoRes = (resultData as any)?.schoolId as ISchool;
+  const accentColor = schoolInfoRes.accentColor || "#1e3a8a";
 
   // Check template type
   const isPrimary = template?.templateType === "Primary";
@@ -68,11 +72,11 @@ const ResultDetails = () => {
     template?.gradingScale || template?.structure.gradingSystem || {};
 
   // School Information
-  const schoolInfo = {
-    name: "EJIDEY SCHOOL",
-    address: "5, Fasehun Close, Off Nathan Street, Surulere, Lagos",
-    logo: template?.media?.schoolLogo || "/src/assets/logo.png",
-  };
+  // const schoolInfo = {
+  //   name: "EJIDEY SCHOOL",
+  //   address: "5, Fasehun Close, Off Nathan Street, Surulere, Lagos",
+  //   logo: template?.media?.schoolLogo || "/src/assets/logo.png",
+  // };
 
   // Calculate age
   const calculateAge = (dob: string) => {
@@ -121,7 +125,7 @@ const ResultDetails = () => {
     // School Header
     schoolHeader: {
       marginBottom: 15,
-      borderBottom: "2pt solid #1e3a8a",
+      borderBottom: `2pt solid ${accentColor}`,
       paddingBottom: 10,
     },
     schoolHeaderContent: {
@@ -157,7 +161,7 @@ const ResultDetails = () => {
       textAlign: "center",
       marginBottom: 12,
       paddingVertical: 8,
-      backgroundColor: "#1e3a8a",
+      backgroundColor: `${accentColor}`,
       borderRadius: 3,
     },
     mainTitle: {
@@ -188,7 +192,7 @@ const ResultDetails = () => {
     infoLabel: {
       fontFamily: "Helvetica-Bold",
       fontSize: 9,
-      color: "#1e3a8a",
+      color: `${accentColor}`,
       width: "40%",
     },
     infoValue: {
@@ -496,12 +500,12 @@ const ResultDetails = () => {
             {/* School Header */}
             <View style={styles.schoolHeader}>
               <View style={styles.schoolHeaderContent}>
-                {schoolInfo.logo && (
-                  <Image src={schoolInfo.logo} style={styles.schoolLogo} />
+                {schoolInfoRes.logoUrl && (
+                  <Image src={schoolInfoRes.logoUrl} style={styles.schoolLogo} />
                 )}
                 <View style={styles.schoolTextContainer}>
-                  <Text style={styles.schoolName}>{schoolInfo.name}</Text>
-                  <Text style={styles.schoolAddress}>{schoolInfo.address}</Text>
+                  <Text style={styles.schoolName}>{schoolInfoRes.name}</Text>
+                  <Text style={styles.schoolAddress}>{schoolInfoRes.address}</Text>
                 </View>
               </View>
             </View>

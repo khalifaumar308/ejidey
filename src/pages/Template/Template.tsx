@@ -33,7 +33,7 @@ const TemplatePage = () => {
       : true;
     return matchesSearch && matchesType;
   });
-  console.log("template", templateData);
+  // console.log("template", templateData);
   const getTemplateIcon = (type: string) => {
     switch (type) {
       case "Nursery":

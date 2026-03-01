@@ -86,6 +86,7 @@ export interface IUserById {
   assignedClasses: IUserAssignedClass[];
   subjects: IUserSubject[];
   children: IParentChild[];
+  schoolId?: string;
   createdAt: string;
   updatedAt: string;
   __v: number;
@@ -473,4 +474,20 @@ export interface AIGenerationRequest {
     assignment?: string;
     model?: string;
     outputType?: string;
+}
+
+export interface ISchool {
+  _id: string;
+  name: string;
+  logo?: string;
+  logoUrl?: string;
+  accentColor?: string;
+  address?: string;
+  phone?: string;
+  email?: string;
+  adminId?: string; // School Admin user reference
+}
+
+export interface ICurrentUser extends Omit<IUserById, "schoolId"> {
+  schoolId: ISchool;
 }

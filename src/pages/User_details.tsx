@@ -26,17 +26,17 @@ const Userdetails = () => {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const { data: userdatafromQuery, isLoading } = useFetchUserById(id as string);
   if (isLoading) {
-    console.log("Loading user...");
+    // console.log("Loading user...");
     return <p>Loading...</p>;
   }
 
   if (!userdatafromQuery) {
-    console.log("No user found");
+    // console.log("No user found");
     return <p>No user found...</p>;
   }
   const userData = userdatafromQuery.data;
   // const userData = dummyUser;
-  console.log(`User Data:`, userData);
+  // console.log(`User Data:`, userData);
   const getInitials = (name: string) => {
     return name
       .split(" ")
@@ -60,7 +60,7 @@ const Userdetails = () => {
   };
 
   const handleSave = () => {
-    console.log("Saving user data:", userData);
+    // console.log("Saving user data:", userData);
     setIsEditing(false);
   };
 

@@ -16,8 +16,8 @@ import {
   useCreateTemplateMutation,
   useUpdateTemplateMutation,
 } from "../../services/mutation";
-import { useFetchTemplateById } from "../../services/queries";
-import img from "../../assets/logo.png";
+import { useFetchTemplateById, useGetCurrentUser } from "../../services/queries";
+import { defaultImage } from "../../utils/constants";
 
 const CustomTemplate = () => {
   const navigate = useNavigate();
@@ -27,7 +27,7 @@ const CustomTemplate = () => {
   const { data: templateQuery, isLoading } = useFetchTemplateById(id || "");
   const { mutate: createTemplate } = useCreateTemplateMutation();
   const { mutate: updateTemplate } = useUpdateTemplateMutation(id || "");
-
+  const { data: currentUser, isLoading: isCurrentUserLoading } = useGetCurrentUser();
   const [templateStructure, setTemplateStructure] = useState<
     "subject" | "skill" | "mixed"
   >("subject");
@@ -73,8 +73,8 @@ const CustomTemplate = () => {
 
   const [maxMarks, setMaxMarks] = useState(100);
   const [media] = useState({
-    schoolLogo: img,
-    teacherSignature: img,
+    schoolLogo: isCurrentUserLoading ? defaultImage : currentUser?.schoolId.logoUrl || defaultImage,
+    teacherSignature: defaultImage,
   });
 
   // Load when editing
@@ -351,7 +351,7 @@ const CustomTemplate = () => {
     }
 
     const completedPayload = payload; // For debugging purposes
-    console.log("Payload to save:", completedPayload);
+    // console.log("Payload to save:", completedPayload);
 
     if (isEditMode) {
       updateTemplate(completedPayload, {

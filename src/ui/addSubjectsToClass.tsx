@@ -31,7 +31,7 @@ const AddSubjectToClass = ({
         <Formik
           initialValues={{ selectedSubjects: [] as string[], search: "" }}
           onSubmit={(values) => {
-            console.log(values.selectedSubjects);
+            // console.log(values.selectedSubjects);
             assignSubjects(values.selectedSubjects);
             onClose();
           }}

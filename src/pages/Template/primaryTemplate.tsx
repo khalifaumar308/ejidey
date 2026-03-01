@@ -1,6 +1,5 @@
 import { useState, useEffect, useReducer } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import img from "../../assets/logo.png";
 import {
   Plus,
   Trash2,
@@ -21,7 +20,8 @@ import {
   useCreateTemplateMutation,
   useUpdateTemplateMutation,
 } from "../../services/mutation";
-import { useFetchTemplateById } from "../../services/queries";
+import { useFetchTemplateById, useGetCurrentUser } from "../../services/queries";
+import { defaultImage } from "../../utils/constants";
 
 // generate IDs outside component render to avoid impure calls during render
 const makeId = () => `id-${Date.now()}`;
@@ -34,8 +34,9 @@ const PrimaryTemplate = () => {
   const { data: templateQuery, isLoading } = useFetchTemplateById(id || "");
   const { mutate: createTemplate } = useCreateTemplateMutation();
   const { mutate: updateTemplate } = useUpdateTemplateMutation(id || "");
+    const { data: currentUser, isLoading: isCurrentUserLoading } = useGetCurrentUser();
 
-  console.log("Template Query Data:", templateQuery);
+  // console.log("Template Query Data:", templateQuery);
 
   // Types
   type ColumnType = "numeric" | "text";
@@ -286,9 +287,9 @@ const PrimaryTemplate = () => {
   } = state;
 
   const [media] = useState({
-    schoolLogo: img,
-    teacherSignature: img,
-    headTeacherSignature: img,
+    schoolLogo: defaultImage,
+    teacherSignature: defaultImage,
+    headTeacherSignature: defaultImage,
   });
 
   // Load template data in edit mode
@@ -429,7 +430,7 @@ const PrimaryTemplate = () => {
       media,
     };
 
-    console.log("Payload:", payload);
+    // console.log("Payload:", payload);
     if (isEditMode) {
       updateTemplate(payload, {
         onSuccess: () => navigate("/Template"),
@@ -442,7 +443,7 @@ const PrimaryTemplate = () => {
   };
 
   // Loading Screen
-  if (isLoading) {
+  if (isLoading || isCurrentUserLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-(--bg-light)">
         <div className="text-center">
@@ -962,7 +963,7 @@ const PrimaryTemplate = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
               {
-                src: media.schoolLogo,
+                src: currentUser?.schoolId?.logoUrl || defaultImage,
                 label: "School Logo",
                 alt: "School Logo",
               },

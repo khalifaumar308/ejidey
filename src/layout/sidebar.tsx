@@ -1,4 +1,3 @@
-import logo from "../assets/logo.png";
 import { hasPermission } from "../lib/permissions";
 import type { Permissions } from "../lib/permissions";
 import { Link, useLocation } from "react-router-dom";
@@ -92,7 +91,7 @@ const SideBar = ({ open, setOpen }: SideBarProps) => {
   const rawUser = localStorage.getItem("auth");
   const UserObject = rawUser ? JSON.parse(rawUser) : null;
   const user = UserObject.user;
-  // console.log(UserObject)
+  // // console.log(UserObject)
   return (
     <>
       {/* Mobile Overlay */}
@@ -129,7 +128,7 @@ const SideBar = ({ open, setOpen }: SideBarProps) => {
           <div className="px-6 pb-6">
             <div className="relative -mt-12">
               <div className="bg-white rounded-2xl shadow-lg p-3 border border-gray-100 inline-block">
-                <img src={UserObject?.school?.logoUrl || logo} alt="School Logo" className="w-16 h-16 object-contain" />
+                <img src={UserObject?.school?.logoUrl} alt="School Logo" className="w-16 h-16 object-contain" />
               </div>
             </div>
             

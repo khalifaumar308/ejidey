@@ -45,7 +45,7 @@ const StudentDetails = () => {
     return <div>Loading...</div>;
   }
   const studentData = studentQuery.data || {};
-  console.log(studentData);
+  // console.log(studentData);
   const getInitials = (name: string) => {
     return name
       .split(" ")

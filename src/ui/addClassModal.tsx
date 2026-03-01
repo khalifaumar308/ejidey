@@ -68,7 +68,7 @@ const AddClassModal = ({ onClose }: AddClassModalProps) => {
                 onClose();
               },
             });
-            console.log(values);
+            // console.log(values);
           }}
         >
           {({ values, setFieldValue }) => (

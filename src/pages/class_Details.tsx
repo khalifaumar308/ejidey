@@ -71,7 +71,6 @@ const ClassDetails = () => {
   const allStudents = allStudentsQuery?.data || [];
   const classData = classDataQuery?.data.class;
 
-  console.log("allStudents", allStudents);
   const getLevelColor = (level: string) => {
     switch (level) {
       case "Nursery":
@@ -134,7 +133,7 @@ const ClassDetails = () => {
         initialValues={initialValues}
         onSubmit={(values) => {
           updateClass(values);
-          console.log("Form submitted:", values);
+          // console.log("Form submitted:", values);
           setIsEditing(false);
         }}
       >

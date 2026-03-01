@@ -135,4 +135,12 @@ export const useFetchAIGenerationById = (id: string) => {
   });
 };
 
+export const useGetCurrentUser = () => {
+  return useQuery({
+    queryKey: ["user"],
+    queryFn: () => api.getCurrentUser(),
+    refetchOnWindowFocus: false,
+    staleTime: 1000 * 60 * 300, // 30 minutes,
+  });
+}
 

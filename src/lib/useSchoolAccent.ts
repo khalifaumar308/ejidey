@@ -7,6 +7,7 @@ export default function useSchoolAccent() {
     const accentColor = parsed?.user?.accentColor || parsed?.school?.accentColor || "#3B82F6";
     return { accentColor };
   } catch (e) {
+    console.error("Error reading accent color from localStorage:", e);
     return { accentColor: "#3B82F6" };
   }
 }

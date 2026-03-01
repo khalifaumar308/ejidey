@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import img from "../../assets/logo.png";
 import {
   Plus,
   Trash2,
@@ -18,8 +17,9 @@ import {
   useCreateTemplateMutation,
   useUpdateTemplateMutation,
 } from "../../services/mutation";
-import { useFetchTemplateById } from "../../services/queries";
+import { useFetchTemplateById, useGetCurrentUser } from "../../services/queries";
 import type { ITemplateItem } from "../../types/TypeChecks";
+import { defaultImage } from "../../utils/constants";
 
 const EditMidtermTemplate = () => {
   const { id } = useParams(); // If id exists, we're in edit mode
@@ -29,6 +29,8 @@ const EditMidtermTemplate = () => {
   const { data: templateQuery, isLoading } = useFetchTemplateById(id || "");
   const { mutate: createTemplate } = useCreateTemplateMutation();
   const { mutate: updateTemplate } = useUpdateTemplateMutation(id || "");
+    const { data: currentUser, isLoading: isCurrentUserLoading } = useGetCurrentUser();
+  
 
   // Initial categories structure
   const initialCategories = [
@@ -111,8 +113,8 @@ const EditMidtermTemplate = () => {
     teacherComment: "",
   });
   const [media] = useState({
-    schoolLogo: img,
-    teacherSignature: img,
+    schoolLogo: isCurrentUserLoading ? defaultImage : currentUser?.schoolId.logoUrl || defaultImage,
+    teacherSignature: defaultImage,
   });
   const [customSubjects, setCustomSubjects] = useState<{
     [key: string]: string[];

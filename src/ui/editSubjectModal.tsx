@@ -25,7 +25,7 @@ const EditSubjectModal = ({ onClose, subject }: EditSubjectModalProps) => {
     description: subject.description || "",
     search: "",
   };
-  console.log(subject);
+  // console.log(subject);
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fadeIn">
       <div className="bg-white  w-[50%] rounded-2xl shadow-2xl relative animate-scaleIn overflow-hidden">

@@ -73,7 +73,7 @@ const CreateResults = () => {
   const { mutate: addResult, isPending } = useAddStudentResultMutation(
     studentId || ""
   );
-  console.log("Template Data:", templateData);
+  // console.log("Template Data:", templateData);
 
   // State for form data
   const [formData, setFormData] = useState<UnifiedFormData>({});
@@ -220,7 +220,7 @@ const CreateResults = () => {
       teacherId: studentData.classId.formMaster?._id || "",
     };
 
-    console.log("FINAL PAYLOAD SENT TO BACKEND:", payload);
+    // console.log("FINAL PAYLOAD SENT TO BACKEND:", payload);
 
     addResult(payload, {
       onSuccess: () => navigate(`/students/${studentId}`),

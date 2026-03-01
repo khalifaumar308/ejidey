@@ -12,7 +12,7 @@ const DeleteSubjectModal = ({
   onClose,
 }: DeleteSubjectModalProps) => {
   const { mutate: deleteSubject } = useDeleteSubjectMutation();
-  console.log(selectedSubject);
+  // console.log(selectedSubject);
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fadeIn">
       <div className="bg-white w-full max-w-md rounded-2xl shadow-2xl p-6 animate-scaleIn">

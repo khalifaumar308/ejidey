@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import img from "../../assets/logo.png";
 import {
   Plus,
   Trash2,
@@ -17,8 +16,9 @@ import {
   useCreateTemplateMutation,
   useUpdateTemplateMutation,
 } from "../../services/mutation";
-import { useFetchTemplateById } from "../../services/queries";
+import { useFetchTemplateById, useGetCurrentUser } from "../../services/queries";
 import type { ITemplateItem } from "../../types/TypeChecks";
+import { defaultImage } from "../../utils/constants";
 
 const NurseryTemplate = () => {
   const { id } = useParams();
@@ -27,6 +27,7 @@ const NurseryTemplate = () => {
   const { data: templateQuery, isLoading } = useFetchTemplateById(id || "");
   const { mutate: createTemplate } = useCreateTemplateMutation();
   const { mutate: updateTemplate } = useUpdateTemplateMutation(id || "");
+    const { data: currentUser, isLoading: isCurrentUserLoading } = useGetCurrentUser();
 
   // Initial categories structure
   const initialCategories = [
@@ -174,9 +175,9 @@ const NurseryTemplate = () => {
     headTeacherComment: "",
   });
   const [media] = useState({
-    schoolLogo: img,
-    teacherSignature: img,
-    headTeacherSignature: img,
+    schoolLogo: isCurrentUserLoading ? defaultImage : currentUser?.schoolId.logoUrl || defaultImage,
+    teacherSignature: defaultImage,
+    headTeacherSignature: defaultImage,
   });
   const [customSkills, setCustomSkills] = useState<{ [key: string]: string[] }>(
     {}

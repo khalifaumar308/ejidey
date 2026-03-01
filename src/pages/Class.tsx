@@ -54,7 +54,7 @@ const ClassPage = () => {
     return <div>Error loading classes.</div>;
   }
   const classes = classesData?.data || [];
-  console.log("classesData", classes);
+  // console.log("classesData", classes);
 
   const filteredClasses = classes.filter((cls) => {
     const matchesSearch =
