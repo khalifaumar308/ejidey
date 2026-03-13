@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import {
@@ -15,8 +16,11 @@ import {
   Camera,
   Save,
   X,
+  UserPlus,
+  Check,
 } from "lucide-react";
-import { useFetchUserById } from "../services/queries";
+import { useFetchUserById, useFetchStudents } from "../services/queries";
+import { useAssignStudentToParentMutation } from "../services/mutation";
 import DeleteUserModal from "../ui/deleteUserModal";
 
 const Userdetails = () => {
@@ -24,7 +28,12 @@ const Userdetails = () => {
 
   const [isEditing, setIsEditing] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [showAssignModal, setShowAssignModal] = useState(false);
+  const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
+  
   const { data: userdatafromQuery, isLoading } = useFetchUserById(id as string);
+  const { data: studentsData } = useFetchStudents();
+  const assignMutation = useAssignStudentToParentMutation();
   if (isLoading) {
     // console.log("Loading user...");
     return <p>Loading...</p>;
@@ -62,6 +71,28 @@ const Userdetails = () => {
   const handleSave = () => {
     // console.log("Saving user data:", userData);
     setIsEditing(false);
+  };
+
+  const handleAssignStudent = async () => {
+    if (!selectedStudentId || userData.role !== "Parent") {
+      return;
+    }
+
+    try {
+      await assignMutation.mutateAsync({
+        parentId: userData._id,
+        studentId: selectedStudentId,
+      });
+
+      // Reset modal state
+      setShowAssignModal(false);
+      setSelectedStudentId(null);
+
+      // Optionally refresh parent data if you have a refetch method
+      // await userdatafromQuery.refetch?.();
+    } catch (error) {
+      console.error("Error assigning student:", error);
+    }
   };
 
   return (
@@ -169,50 +200,76 @@ const Userdetails = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Parent - Children Section */}
-        {userData.role === "Parent" &&
-          userData.children &&
-          userData.children.length > 0 && (
-            <div className="lg:col-span-3">
-              <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-                <div className="flex items-center justify-between mb-6">
-                  <div className="flex items-center gap-2">
-                    <Users size={24} className="text-[var(--primary)]" />
-                    <div>
-                      <h2 className="text-xl font-bold text-[var(--text-dark)]">
-                        My Children
-                      </h2>
-                      <p className="text-sm text-[var(--text-gray)]">
-                        {userData.children.length}{" "}
-                        {userData.children.length === 1 ? "child" : "children"}{" "}
-                        registered
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Summary Stats */}
-                  <div className="flex gap-3">
-                    <div className="text-center px-4 py-2 bg-blue-50 rounded-lg">
-                      <p className="text-xs text-blue-600 font-medium">
-                        Active
-                      </p>
-                      <p className="text-lg font-bold text-blue-700">
-                        {userData.children.filter((c) => c.active).length}
-                      </p>
-                    </div>
-                    <div className="text-center px-4 py-2 bg-green-50 rounded-lg">
-                      <p className="text-xs text-green-600 font-medium">
-                        Reports
-                      </p>
-                      <p className="text-lg font-bold text-green-700">
-                        {userData.children.reduce(
-                          (sum: number, c) => sum + c.results.length,
-                          0
-                        )}
-                      </p>
-                    </div>
+        {userData.role === "Parent" && (
+          <div className="lg:col-span-3">
+            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+              <div className="flex items-center justify-between mb-6">
+                <div className="flex items-center gap-2">
+                  <Users size={24} className="text-[var(--primary)]" />
+                  <div>
+                    <h2 className="text-xl font-bold text-[var(--text-dark)]">
+                      My Children
+                    </h2>
+                    <p className="text-sm text-[var(--text-gray)]">
+                      {userData.children && userData.children.length}{" "}
+                      {userData.children && userData.children.length === 1
+                        ? "child"
+                        : "children"}{" "}
+                      registered
+                    </p>
                   </div>
                 </div>
 
+                {/* Summary Stats */}
+                <div className="flex gap-3">
+                  {userData.children && userData.children.length > 0 && (
+                    <>
+                      <div className="text-center px-4 py-2 bg-blue-50 rounded-lg">
+                        <p className="text-xs text-blue-600 font-medium">
+                          Active
+                        </p>
+                        <p className="text-lg font-bold text-blue-700">
+                          {userData.children.filter((c) => c.active).length}
+                        </p>
+                      </div>
+                      <div className="text-center px-4 py-2 bg-green-50 rounded-lg">
+                        <p className="text-xs text-green-600 font-medium">
+                          Reports
+                        </p>
+                        <p className="text-lg font-bold text-green-700">
+                          {userData.children.reduce(
+                            (sum: number, c) => sum + c.results.length,
+                            0
+                          )}
+                        </p>
+                      </div>
+                    </>
+                  )}
+                  <button
+                    onClick={() => setShowAssignModal(true)}
+                    className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-[var(--primary)] to-[var(--primary-warm)] text-white rounded-lg hover:shadow-md transition-all font-medium"
+                  >
+                    <UserPlus size={18} />
+                    Assign Student
+                  </button>
+                </div>
+              </div>
+
+              {/* Empty State (if no children) */}
+              {userData.children && userData.children.length === 0 && (
+                <div className="text-center py-12">
+                  <Users size={48} className="text-gray-300 mx-auto mb-4" />
+                  <p className="font-medium text-[var(--text-gray)] mb-2">
+                    No children assigned yet
+                  </p>
+                  <p className="text-sm text-[var(--text-gray)] mb-4">
+                    Click "Assign Student" above to add your children
+                  </p>
+                </div>
+              )}
+
+              {/* Children Grid */}
+              {userData.children && userData.children.length > 0 && (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                   {userData.children.map((child) => {
                     const age =
@@ -386,23 +443,10 @@ const Userdetails = () => {
                     );
                   })}
                 </div>
-
-                {/* Empty State (if no children) */}
-                {userData.children.length === 0 && (
-                  <div className="text-center py-12">
-                    <Users size={48} className="text-gray-300 mx-auto mb-4" />
-                    <p className="font-medium text-[var(--text-gray)] mb-2">
-                      No children registered yet
-                    </p>
-                    <p className="text-sm text-[var(--text-gray)]">
-                      Contact the school administration to register your
-                      children
-                    </p>
-                  </div>
-                )}
-              </div>
+              )}
             </div>
-          )}
+          </div>
+        )}
 
         {/* Left Column - Contact Information */}
         <div className="lg:col-span-2 space-y-6">
@@ -550,6 +594,111 @@ const Userdetails = () => {
           </div>
         )}
       </div>
+
+      {/* Assign Student Modal */}
+      {showAssignModal && userData.role === "Parent" && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl shadow-xl max-w-md w-full">
+            {/* Header */}
+            <div className="flex items-center justify-between p-6 border-b border-gray-200">
+              <div className="flex items-center gap-2">
+                <UserPlus size={24} className="text-[var(--primary)]" />
+                <h3 className="text-xl font-bold text-[var(--text-dark)]">
+                  Assign Student
+                </h3>
+              </div>
+              <button
+                onClick={() => {
+                  setShowAssignModal(false);
+                  setSelectedStudentId(null);
+                }}
+                className="text-[var(--text-gray)] hover:text-[var(--text-dark)]"
+              >
+                <X size={24} />
+              </button>
+            </div>
+
+            {/* Content */}
+            <div className="p-6">
+              <p className="text-sm text-[var(--text-gray)] mb-4">
+                Select a student to assign as your child
+              </p>
+
+              {/* Students List */}
+              <div className="space-y-2 max-h-96 overflow-y-auto">
+                {studentsData && studentsData.data && studentsData.data.length > 0 ? (
+                  studentsData.data
+                    .filter((student: any) => !student.parentId) // Only unassigned students
+                    .map((student: any) => (
+                      <div
+                        key={student._id}
+                        onClick={() => setSelectedStudentId(student._id)}
+                        className={`p-4 rounded-lg border-2 cursor-pointer transition-all ${
+                          selectedStudentId === student._id
+                            ? "border-[var(--primary)] bg-[var(--primary)]/10"
+                            : "border-gray-200 hover:border-[var(--primary)]/50"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="font-semibold text-[var(--text-dark)]">
+                              {student.name}
+                            </p>
+                            <p className="text-xs text-[var(--text-gray)]">
+                              ID: {student.studentId}
+                            </p>
+                          </div>
+                          {selectedStudentId === student._id && (
+                            <Check
+                              size={20}
+                              className="text-[var(--primary)]"
+                            />
+                          )}
+                        </div>
+                      </div>
+                    ))
+                ) : (
+                  <div className="text-center py-6">
+                    <p className="text-[var(--text-gray)]">
+                      No unassigned students available
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div className="flex gap-3 p-6 border-t border-gray-200">
+              <button
+                onClick={() => {
+                  setShowAssignModal(false);
+                  setSelectedStudentId(null);
+                }}
+                className="flex-1 px-4 py-2.5 border-2 border-gray-200 rounded-lg text-[var(--text-dark)] font-medium hover:bg-[var(--bg-light)] transition-all"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleAssignStudent}
+                disabled={!selectedStudentId || assignMutation.isPending}
+                className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-[var(--primary)] to-[var(--primary-warm)] text-white rounded-lg font-medium hover:shadow-md transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {assignMutation.isPending ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    Assigning...
+                  </>
+                ) : (
+                  <>
+                    <Check size={18} />
+                    Assign
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <style>{`
         :root {

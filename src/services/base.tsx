@@ -116,6 +116,13 @@ export const changePassword = async (
   return response.data;
 };
 
+//parent endpoints
+
+export const assignStudentToParent = async (parentId: string, studentId: string) => {
+  const response = await api.patch(`/users/${parentId}/add-child`, { childId: studentId });
+  return response.data;
+}
+
 // ====================== Subject Endpoints ======================
 export const fetchSubjects = async (teacherId?: string) => {
   const response = await api.get("/subjects/", { params: { teacherId } });

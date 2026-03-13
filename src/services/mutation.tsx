@@ -732,3 +732,25 @@ export const useDeleteAIGenerationMutation = () => {
     },
   });
 }
+
+// parent mutations
+export const useAssignStudentToParentMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: { parentId: string; studentId: string }) =>
+      api.assignStudentToParent(data.parentId, data.studentId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["users"] });
+      toast.success("Student assigned to parent successfully!");
+    },
+    onError: (error) => {
+      const err = error as AxiosError<{ message?: string }>;
+      const message =
+        err.response?.data?.message ||
+        err.response?.data ||
+        err.message ||
+        "Unknown error";
+      toast.error(`Assignment failed: ${message}`);
+    },
+  });
+}
