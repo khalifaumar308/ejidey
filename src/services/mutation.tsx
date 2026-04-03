@@ -17,6 +17,7 @@ import type {
 } from "../types/TypeChecks";
 import * as api from "../services/base";
 import { useNavigate } from "react-router-dom";
+import type { ISecondaryTemplateInput } from "../types/secondaryTemplateTypes";
 
 export const useLoginMutation = () => {
   const queryClient = useQueryClient();
@@ -880,3 +881,63 @@ export const useSetCurrentTermMutation = () => {
     },
   });
 };
+
+//secondary template
+export const useCreateSecondaryTemplateMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: ISecondaryTemplateInput) => api.createSecondaryTemplate(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["secondary-templates"] });
+      toast.success("Template created successfully!");
+    },
+    onError: (error) => {      const err = error as AxiosError<{ message?: string }>;
+      const message =
+        err.response?.data?.message ||
+        err.response?.data ||
+        err.message ||
+        "Unknown error";
+      toast.error(`Creation failed: ${message}`);
+    },
+  });
+};
+
+export const useUpdateSecondaryTemplateMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: { data: ISecondaryTemplateInput, id:string }) => api.updateSecondaryTemplateById(data.id, data.data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["secondary-templates"] });
+      toast.success("Template updated successfully!");
+    },
+    onError: (error) => {
+      const err = error as AxiosError<{ message?: string }>;
+      const message =
+        err.response?.data?.message ||
+        err.response?.data || 
+        err.message ||
+        "Unknown error";
+      toast.error(`Update failed: ${message}`);
+    },
+  });
+};
+
+export const useDeleteSecondaryTemplateMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.deleteSecondaryTemplateById(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["secondary-templates"] });
+      toast.success("Template deleted successfully!");
+    },
+    onError: (error) => {
+      const err = error as AxiosError<{ message?: string }>;
+      const message =  
+        err.response?.data?.message ||
+        err.response?.data ||
+        err.message ||
+        "Unknown error";
+      toast.error(`Deletion failed: ${message}`);
+    },
+  });
+}

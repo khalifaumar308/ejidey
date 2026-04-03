@@ -169,3 +169,19 @@ export const useGetCurrentUser = () => {
   });
 }
 
+// ======================= SECONDARY TEMPLATES QUERIES =======================
+
+export const useFetchSecondaryTemplates = () => {
+  return useQuery({
+    queryKey: ["secondary-templates"],
+    queryFn: api.fetchSecondaryTemplates,
+  });
+};
+
+export const useFetchSecondaryTemplateById = (id: string) => {
+  return useQuery({
+    queryKey: ["secondary-templates", id],
+    queryFn: () => api.fetchSecondaryTemplateById(id),
+    enabled: !!id,
+  });
+};

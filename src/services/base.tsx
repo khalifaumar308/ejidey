@@ -16,6 +16,7 @@ import type {
   ICurrentUser,
   ISchool,
 } from "../types/TypeChecks";
+import type { ISecondaryTemplate, ISecondaryTemplateInput } from "../types/secondaryTemplateTypes";
 const api = axios.create({
   // baseURL: "http://localhost:5000/api/",
   baseURL: "https://skool-ms-server.onrender.com/api/",
@@ -498,3 +499,32 @@ export const deleteAIGeneration = async (id: string) => {
   const response = await api.delete(`/aigenerations/${id}`);
   return response.data;
 }
+
+//secondary template
+export const createSecondaryTemplate = async (data: ISecondaryTemplateInput) => {
+  const response = await api.post("/secondary-templates", data);
+  return response.data;
+};
+
+export const fetchSecondaryTemplates = async () => {
+  const response = await api.get<ISecondaryTemplate[]>("/secondary-templates");
+  return response.data;
+};
+
+//fetch by id
+export const fetchSecondaryTemplateById = async (id: string) => {
+  const response = await api.get<ISecondaryTemplate>(`/secondary-templates/${id}`);
+  return response.data;
+}
+
+//delete
+export const deleteSecondaryTemplateById = async (id: string) => {
+  const response = await api.delete(`/secondary-templates/${id}`);
+  return response.data;
+}
+
+//update
+export const updateSecondaryTemplateById = async (id: string, data: Partial<ISecondaryTemplate>) => {
+  const response = await api.put(`/secondary-templates/${id}`, data);
+  return response.data;
+};

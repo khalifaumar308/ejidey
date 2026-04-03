@@ -1,5 +1,6 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState } from "react";
-import { useFetchTemplates } from "../../services/queries";
+import { useFetchSecondaryTemplates, useFetchTemplates } from "../../services/queries";
 import {
   Plus,
   FileText,
@@ -12,12 +13,14 @@ import {
   Loader2,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { useDeleteTemplateMutation } from "../../services/mutation";
+import { useDeleteSecondaryTemplateMutation, useDeleteTemplateMutation } from "../../services/mutation";
 import type { ITemplateItem } from "../../types/TypeChecks";
 
 const TemplatePage = () => {
   const { data: templateQuery, isLoading } = useFetchTemplates();
   const { mutate: deleteTemplate } = useDeleteTemplateMutation();
+  const { data:secondaryTemplates, isLoading:secondaryTemplatesLaoding } = useFetchSecondaryTemplates()
+  const { mutate: deleteSecondaryTemplate, isPending: isDeletingSecondaryTemplate } = useDeleteSecondaryTemplateMutation();
   const templateData = templateQuery?.data || [];
   const navigate = useNavigate();
 
@@ -415,7 +418,124 @@ const TemplatePage = () => {
           )}
         </div>
       )}
-
+      {/* secondary templates */}
+      <div className="mt-10">
+        <h2 className="text-xl font-bold text-[var(--text-dark)] mb-4">
+          Secondary Templates
+        </h2> 
+        {secondaryTemplatesLaoding ? (
+          <div className="text-center py-12 bg-white rounded-2xl border border-gray-100">
+            <Loader2 size={48} className="text-[var(--primary)] animate-spin mx-auto mb-4" />
+            <p className="text-[var(--text-gray)]">Loading secondary templates...</p>
+          </div>
+        ) : secondaryTemplates && secondaryTemplates.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 ">
+            {secondaryTemplates.map((template) => (
+              <div  key={template._id} className="bg-white border border-gray-100 rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all group">
+                <div className={`h-2 bg-gradient-to-r from-[var(--primary)] to-[var(--primary-warm)]`}></div>
+                <div className="p-5 h-full flex flex-col">
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="flex items-center gap-3">
+                      <div className={`w-12 h-12 rounded-xl bg-gradient-to-br from-[var(--primary)] to-[var(--primary-warm)] flex items-center justify-center flex-shrink-0 shadow-md`}>
+                        <BookOpen size={24} className="text-white" />
+                      </div>
+                      <div>
+                        <h3 className="font-bold text-lg text-[var(--text-dark)] mb-1">
+                          {template.name}
+                        </h3>
+                        <span className={`inline-flex items-center px-2 py-1 rounded-lg text-xs font-medium border bg-blue-100 text-blue-700 border-blue-200`}>
+                          Secondary
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 mb-4">
+                    <div className="flex items-center gap-2 p-2 bg-[var(--bg-light)] rounded-lg">
+                      <Calendar size={14} className="text-[var(--text-gray)]" />
+                      <div>
+                        <p className="text-xs text-[var(--text-gray)]">Term</p>
+                        <p className="text-sm font-semibold text-[var(--text-dark)]">
+                          {template.term}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 p-2 bg-[var(--bg-light)] rounded-lg">
+                      <Calendar size={14} className="text-[var(--text-gray)]" />
+                      <div>
+                        <p className="text-xs text-[var(--text-gray)]">
+                          Session
+                        </p>
+                        <p className="text-sm font-semibold text-[var(--text-dark)]">
+                          {template.session}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="p-3 bg-gradient-to-r from-[var(--primary)]/10 to-[var(--primary-warm)]/10 rounded-lg mb-4">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-[var(--text-gray)]">
+                        Total Columns
+                      </span>
+                      <span className="text-lg font-bold text-[var(--primary)]">
+                        {template.columns.length}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between mt-2">
+                      {/* <span className="text-sm text-[var(--text-gray)]">
+                        Max Marks
+                      </span>
+                      <span className="text-lg font-bold text-[var(--primary)]">
+                        {template.maxMarks}
+                      </span> */}
+                    </div>
+                  </div>
+                  <p className="text-xs text-[var(--text-gray)] mb-4">
+                    Created: {new Date((template as any).createdAt).toLocaleDateString()}
+                  </p>
+                  <div className="flex gap-2 pt-3 border-t border-gray-100 mt-auto  ">
+                    <button
+                      onClick={() =>
+                        navigate(`editSecondaryTemplate/${template._id}`)
+                      }
+                      className="cursor-pointer flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-green-50 text-green-600 rounded-lg hover:bg-green-100 transition-colors font-medium text-sm"
+                    >
+                      <Edit className="w-4 h-4" />
+                    </button>
+                    <button
+                      disabled={isDeletingSecondaryTemplate}
+                      onClick={() => {
+                        deleteSecondaryTemplate(template._id);
+                      }}
+                      className="cursor-pointer flex items-center justify-center gap-2 px-3 py-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors font-medium text-sm"
+                    >
+                      {isDeletingSecondaryTemplate ? (
+                        <div className="animate-spin">
+                          <Loader2 className="w-4 h-4" />
+                        </div>
+                      ) : (
+                        <Trash2 className="w-4 h-4" />
+                      )}
+                    </button>
+                </div>
+                </div>
+                
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-12 bg-white rounded-2xl border border-gray-100">
+            <FileText size={48} className="text-gray-300 mx-auto mb-4" />
+            <p className="font-medium text-[var(--text-gray)] mb-2"> No secondary templates yet</p>
+            <p className="text-sm text-[var(--text-gray)] mb-4">Create secondary templates to manage your secondary school report cards</p>
+            <button onClick={() => navigate("/CreateSecondaryTemplate")} className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-[var(--primary)] to-[var(--primary-warm)] text-white rounded-lg font-medium hover:shadow-md transition-all">
+              <Plus size={18} />
+              Create Secondary Template
+            </button>
+          </div>
+        )
+        }
+      </div>
+                    
       <style>{`
         @keyframes spin {
           to {

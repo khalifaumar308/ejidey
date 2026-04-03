@@ -1,7 +1,7 @@
 import { X, School, Tag, Layers, FileCode, FileText } from "lucide-react";
 import { Formik, Form, Field } from "formik";
 import type { IClassItem, TemplatePayload } from "../types/TypeChecks";
-import { useFetchUsers, useFetchTemplates } from "../services/queries";
+import { useFetchUsers, useFetchTemplates, useFetchSecondaryTemplates } from "../services/queries";
 import type { User } from "../types/TypeChecks";
 import { useUpdateClassMutation } from "../services/mutation";
 import SearchableSelect from "./searchableSelect";
@@ -14,6 +14,7 @@ interface EditClassModalProps {
 const EditClassModal = ({ onClose, classData }: EditClassModalProps) => {
   const { data: usersDataQuery } = useFetchUsers("Teacher");
   const { data: templateQuery } = useFetchTemplates();
+  const { data: secondaryTemplates } = useFetchSecondaryTemplates();
   const { mutate: updateClass } = useUpdateClassMutation(classData?._id);
   const usersData = usersDataQuery?.data || [];
   const templateData = templateQuery?.data || [];
@@ -133,13 +134,28 @@ const EditClassModal = ({ onClose, classData }: EditClassModalProps) => {
                       >
                         Select Template
                       </option>
-                      {templateData.map((temp: TemplatePayload) => {
+                      {
+                        classData.level === "Secondary"
+                          ? secondaryTemplates?.map((temp) => (
+                              <option className="text-xs" value={`${temp._id}`}>
+                                Secondary - {temp.name}
+                              </option>
+                          )):(
+                              templateData.map((temp: TemplatePayload) => (
+                                <option className="text-xs" value={`${temp._id}`}>
+                                  {temp.templateType} - {temp.templateName}
+                                </option>
+                              ))
+                          )
+                                
+                      }
+                      {/* {templateData.map((temp: TemplatePayload) => {
                         return (
                           <option className="text-xs" value={`${temp._id}`}>
                             {temp.templateType} - {temp.templateName}
                           </option>
                         );
-                      })}
+                      })} */}
                     </Field>
                   </div>
                 </div>

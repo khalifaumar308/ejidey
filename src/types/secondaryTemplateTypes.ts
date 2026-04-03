@@ -46,3 +46,18 @@ export interface IColumnConfig {
 export interface IPresetColumn extends IColumnConfig {
   defaultFor?: ColumnType;
 }
+
+export interface ISecondaryTemplate {
+  _id: string;
+  name: string;
+  description?: string;
+  columns: IColumnConfig[];
+  term: string;
+  session: string;
+  schoolId: string;
+  behaviouralSkills: { id: string; name: string; grade: string }[];
+  psychomotorSkills: { id: string; name: string; grade: string }[];
+  gradingSystem: { id: string; score: string; range: string; GPA: number }[];
+}
+
+export type ISecondaryTemplateInput = Omit<ISecondaryTemplate, "_id" | "schoolId" >

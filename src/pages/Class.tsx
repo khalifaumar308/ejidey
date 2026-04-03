@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, useEffect } from "react";
 import {
   Plus,
@@ -241,13 +242,23 @@ const ClassPage = () => {
 
                 <div className="flex items-center gap-2 p-2 bg-[var(--bg-light)] rounded-lg">
                   <BookOpen className="w-3.5 h-3.5 text-[var(--text-gray)]" />
-                  <div>
-                    <p className="text-xs text-[var(--text-gray)]">Template</p>
-                    <p className="text-xs font-semibold text-[var(--text-dark)]">
-                      {cls.activeTemplate?.templateType} -{" "}
-                      {cls.activeTemplate?.templateName}
-                    </p>
-                  </div>
+                  {cls.level === "Secondary" ? (
+                    <div>
+                      <p className="text-xs text-[var(--text-gray)]">Template</p>
+                      <p className="text-xs font-semibold text-[var(--text-dark)]">
+                        
+                        Secondary - {(cls.activeTemplate as any)?.name}
+                      </p>
+                    </div>
+                  ) : (
+                    <div>
+                      <p className="text-xs text-[var(--text-gray)]">Template</p>
+                      <p className="text-xs font-semibold text-[var(--text-dark)]">
+                        {cls.activeTemplate?.templateType} -{" "}
+                        {cls.activeTemplate?.templateName}
+                      </p>
+                    </div>
+                  )}
                 </div>
               </div>
 

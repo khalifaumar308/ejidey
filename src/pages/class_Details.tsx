@@ -49,6 +49,7 @@ const ClassDetails = () => {
   const { mutate: removeSubjectFromClass } = useRemoveSubjectFromClassMutation(
     id || ""
   );
+  // console.log(classDataQuery)
   const [search, setSearch] = useState("");
   const [showAddSubjectModal, setShowAddSubjectModal] = useState(false);
   const [showAddStudentModal, setShowAddStudentModal] = useState(false);
@@ -60,9 +61,6 @@ const ClassDetails = () => {
   const { data: subjectsDataQuery } = useFetchSubjects();
   const navigate = useNavigate();
   const { mutate: updateClass } = useUpdateClassMutation(id || "");
-  if (isClassLoading) {
-    return <div>Loading...</div>;
-  }
 
   const usersData = usersDataQuery?.data || [];
   const subjectsData = subjectsDataQuery?.data || [];
@@ -110,15 +108,17 @@ const ClassDetails = () => {
   };
 
   const initialValues = {
-    name: classData.name,
-    section: classData.section || "",
-    level: classData.level,
-    activeTemplate: classData.activeTemplate?._id ?? "",
-    formMaster: classData.formMaster._id,
-    description: classData.description || "",
+    name: classData?.name,
+    section: classData?.section || "",
+    level: classData?.level,
+    activeTemplate: classData?.activeTemplate?._id ?? "",
+    formMaster: classData?.formMaster?._id,
+    description: classData?.description || "",
   };
 
-  return (
+  return isClassLoading ? (
+    <div>Loading...</div>
+  ) :!classData?(<div>Class not found</div>): (
     <section className="w-full p-4 md:p-6 bg-(--bg-light)  h-[90vh] overflow-y-auto">
       {/* Back Button */}
       <button
@@ -315,7 +315,7 @@ const ClassDetails = () => {
                       Form Master
                     </p>
                     <p className="text-lg font-bold text-[var(--text-dark)] mt-1">
-                      {classData.formMaster.name}
+                      {classData.formMaster?.name}
                     </p>
                   </div>
                   <div className="w-14 h-14 rounded-full bg-gradient-to-br from-green-500 to-green-600 flex items-center justify-center">
@@ -382,7 +382,7 @@ const ClassDetails = () => {
                       </div>
                       <div className="flex items-center gap-3 p-4 bg-[var(--bg-light)] rounded-lg">
                         <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[var(--primary)] to-[var(--primary-warm)] flex items-center justify-center text-white font-bold">
-                          {classData.formMaster.name
+                          {classData.formMaster?.name
                             .split(" ")
                             .map((n: string) => n[0])
                             .join("")
@@ -390,10 +390,10 @@ const ClassDetails = () => {
                         </div>
                         <div>
                           <p className="font-semibold text-[var(--text-dark)]">
-                            {classData.formMaster.name}
+                            {classData.formMaster?.name}
                           </p>
                           <p className="text-sm text-[var(--text-gray)]">
-                            {classData.formMaster.email}
+                            {classData.formMaster?.email}
                           </p>
                         </div>
                       </div>{" "}

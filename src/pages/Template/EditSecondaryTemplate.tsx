@@ -1,8 +1,12 @@
 import { useState } from "react";
-import { ArrowLeft, Plus, Trash2, Edit2, X, ChevronUp, ChevronDown } from "lucide-react";
-import type { IColumnConfig } from "../../types/secondaryTemplateTypes";
+import { ArrowLeft, Plus, Trash2, Edit2, X, ChevronUp, ChevronDown, Save } from "lucide-react";
+import type { ColumnType, IColumnConfig, ISecondaryTemplateInput } from "../../types/secondaryTemplateTypes";
+import { useFetchSchoolById } from "../../services/queries";
+import { useCreateSecondaryTemplateMutation } from "../../services/mutation";
 
 function EditSecondaryTemplate() {
+  const userSchoolId = JSON.parse(localStorage.getItem("auth") || "{}").school?._id;
+  const { data: school, isLoading: isSchoolLoading } = useFetchSchoolById(userSchoolId);
   const [templateName, setTemplateName] = useState("");
   const [term, setTerm] = useState("");
   const [session, setSession] = useState("");
@@ -116,6 +120,29 @@ function EditSecondaryTemplate() {
       showInPrint: true,
       sortable: true,
     },
+  ]);
+
+  const { mutate:createTemplate, isPending } = useCreateSecondaryTemplateMutation();
+
+  const [behaviouralSkills, setBehaviouralSkills] = useState<{ id: string; name: string; grade: string }[]>([
+    { id: "punctuality", name: "Punctuality", grade: "" },
+    { id: "neatness", name: "Neatness", grade: "" },
+    { id: "politeness", name: "Politeness", grade: "" },
+    { id: "honesty", name: "Honesty", grade: "" },
+  ]);
+
+  const [psychomotorSkills, setPsychomotorSkills] = useState<{ id: string; name: string; grade: string }[]>([
+    { id: "handwriting", name: "Handwriting", grade: "" },
+    { id: "drawing", name: "Drawing", grade: "" },
+    { id: "music", name: "Music", grade: "" },
+  ]);
+
+  const [gradingSystem, setGradingSystem] = useState<{ id: string; score: string; range: string; GPA: number }[]>([
+    { id: "1", score: "A", range: "90-100", GPA: 4.5 },
+    { id: "2", score: "B", range: "70-89", GPA: 3.5 },
+    { id: "3", score: "C", range: "60-69", GPA: 3.0 },
+    { id: "4", score: "D", range: "50-59", GPA: 2.0 },
+    { id: "5", score: "F", range: "0-49", GPA: 1.0 },
   ]);
 
   const [editingColumn, setEditingColumn] = useState<IColumnConfig | null>(null);
@@ -257,17 +284,70 @@ function EditSecondaryTemplate() {
   };
 
   const handleSaveTemplate = () => {
-    const payload = {
-      templateName,
+    const payload:ISecondaryTemplateInput = {
+      name: templateName,
       term,
       session,
       columns: columns.sort((a, b) => a.order - b.order),
+      behaviouralSkills,
+      psychomotorSkills,
+      gradingSystem,
     };
     console.log("Saving template:", payload);
+    createTemplate(payload);
     // Add your API call here
   };
 
-  return (
+  const addBehaviouralSkill = () => {
+    const newSkill = { id: `behavioural_${Date.now()}`, name: "New Skill", grade: "" };
+    setBehaviouralSkills([...behaviouralSkills, newSkill]);
+  };
+
+  const removeBehaviouralSkill = (id: string) => {
+    setBehaviouralSkills(behaviouralSkills.filter(skill => skill.id !== id));
+  };
+
+  const updateBehaviouralSkill = (id: string, field: 'name' | 'grade', value: string) => {
+    setBehaviouralSkills(behaviouralSkills.map(skill =>
+      skill.id === id ? { ...skill, [field]: value } : skill
+    ));
+  };
+
+  const addPsychomotorSkill = () => {
+    const newSkill = { id: `psychomotor_${Date.now()}`, name: "New Skill", grade: "" };
+    setPsychomotorSkills([...psychomotorSkills, newSkill]);
+  };
+
+  const removePsychomotorSkill = (id: string) => {
+    setPsychomotorSkills(psychomotorSkills.filter(skill => skill.id !== id));
+  };
+
+  const updatePsychomotorSkill = (id: string, field: 'name' | 'grade', value: string) => {
+    setPsychomotorSkills(psychomotorSkills.map(skill =>
+      skill.id === id ? { ...skill, [field]: value } : skill
+    ));
+  };
+
+  const addGradingRow = () => {
+    const newRow = { id: `grade_${Date.now()}`, score: "", range: "", GPA: 0 };
+    setGradingSystem([...gradingSystem, newRow]);
+  };
+
+  const removeGradingRow = (id: string) => {
+    setGradingSystem(gradingSystem.filter(grade => grade.id !== id));
+  };
+
+  const updateGradingField = (id: string, field: 'score' | 'range' | 'GPA', value: string | number) => {
+    setGradingSystem(gradingSystem.map(grade =>
+      grade.id === id ? { ...grade, [field]: value } : grade
+    ));
+  };
+
+  return isSchoolLoading?(
+    <div>
+      <p className="text-center text-(--text-gray) mt-10">Loading school data...</p>
+    </div>
+  ):(
     <section className="p-4 md:p-6 h-[90vh] overflow-y-auto bg-(--bg-light)">
       {/* Back Button */}
       <button
@@ -331,9 +411,14 @@ function EditSecondaryTemplate() {
                 className="w-full border border-gray-300 rounded-md p-2 focus:ring-2 focus:ring-(--primary) focus:border-(--primary)"
               >
                 <option value="">Select session</option>
-                <option value="2023/2024">2023/2024</option>
+                {school?.data.school.sessions.map((sess) => (
+                  <option key={sess} value={sess}>
+                    {sess}
+                  </option>
+                ))}
+                {/* <option value="2023/2024">2023/2024</option>
                 <option value="2024/2025">2024/2025</option>
-                <option value="2025/2026">2025/2026</option>
+                <option value="2025/2026">2025/2026</option> */}
               </select>
             </div>
           </div>
@@ -521,15 +606,172 @@ function EditSecondaryTemplate() {
           </div>
         )}
 
-        {/* Save Button */}
-        <div className="mt-6 flex justify-end">
-          <button
-            onClick={handleSaveTemplate}
-            className="bg-(--primary) text-white px-6 py-2 rounded-md hover:bg-(--primary-warm) transition-colors font-medium"
-          >
-            Save Changes
-          </button>
+        {/* Behavioural Skills */}
+        <div className="bg-white p-6 rounded-lg shadow-md mb-6">
+          <div className="flex justify-between items-center mb-4">
+            <h2 className="text-xl font-semibold text-(--text-dark)">
+              Behavioural Skills
+            </h2>
+            <button
+              onClick={addBehaviouralSkill}
+              className="flex items-center gap-2 bg-(--primary) text-white px-4 py-2 rounded-md hover:bg-(--primary-warm) transition-colors"
+            >
+              <Plus size={18} />
+              Add Skill
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {behaviouralSkills.map((skill) => (
+              <div
+                key={skill.id}
+                className="flex items-center justify-between border border-gray-200 p-4 rounded-xl hover:border-(--primary)/50 transition-all"
+              >
+                <input
+                  type="text"
+                  value={skill.name}
+                  onChange={(e) => updateBehaviouralSkill(skill.id, 'name', e.target.value)}
+                  className="flex-1 border border-gray-200 px-3 py-2 rounded-lg outline-none focus:border-(--primary) focus:ring-2 focus:ring-(--primary)/20 transition-all mr-3"
+                  placeholder="Skill name"
+                />
+                <select
+                  value={skill.grade}
+                  onChange={(e) => updateBehaviouralSkill(skill.id, 'grade', e.target.value)}
+                  className="border border-gray-200 px-4 py-2 rounded-lg outline-none focus:border-(--primary) focus:ring-2 focus:ring-(--primary)/20 transition-all cursor-pointer mr-3"
+                >
+                  <option value="">Select</option>
+                  <option value="A">A - Excellent</option>
+                  <option value="B">B - Very Good</option>
+                  <option value="C">C - Good</option>
+                  <option value="D">D - Fair</option>
+                </select>
+                <button
+                  onClick={() => removeBehaviouralSkill(skill.id)}
+                  className="text-red-500 hover:bg-red-50 p-2 rounded-lg transition-all"
+                >
+                  <Trash2 size={16} />
+                </button>
+              </div>
+            ))}
+          </div>
         </div>
+
+        {/* Psychomotor Skills */}
+        <div className="bg-white p-6 rounded-lg shadow-md mb-6">
+          <div className="flex justify-between items-center mb-4">
+            <h2 className="text-xl font-semibold text-(--text-dark)">
+              Psychomotor Skills
+            </h2>
+            <button
+              onClick={addPsychomotorSkill}
+              className="flex items-center gap-2 bg-(--primary) text-white px-4 py-2 rounded-md hover:bg-(--primary-warm) transition-colors"
+            >
+              <Plus size={18} />
+              Add Skill
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {psychomotorSkills.map((skill) => (
+              <div
+                key={skill.id}
+                className="flex items-center justify-between border border-gray-200 p-4 rounded-xl hover:border-(--primary)/50 transition-all"
+              >
+                <input
+                  type="text"
+                  value={skill.name}
+                  onChange={(e) => updatePsychomotorSkill(skill.id, 'name', e.target.value)}
+                  className="flex-1 border border-gray-200 px-3 py-2 rounded-lg outline-none focus:border-(--primary) focus:ring-2 focus:ring-(--primary)/20 transition-all mr-3"
+                  placeholder="Skill name"
+                />
+                <select
+                  value={skill.grade}
+                  onChange={(e) => updatePsychomotorSkill(skill.id, 'grade', e.target.value)}
+                  className="border border-gray-200 px-4 py-2 rounded-lg outline-none focus:border-(--primary) focus:ring-2 focus:ring-(--primary)/20 transition-all cursor-pointer mr-3"
+                >
+                  <option value="">Select</option>
+                  <option value="A">A - Excellent</option>
+                  <option value="B">B - Very Good</option>
+                  <option value="C">C - Good</option>
+                  <option value="D">D - Fair</option>
+                </select>
+                <button
+                  onClick={() => removePsychomotorSkill(skill.id)}
+                  className="text-red-500 hover:bg-red-50 p-2 rounded-lg transition-all"
+                >
+                  <Trash2 size={16} />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Grading System */}
+        <div className="bg-white p-6 rounded-lg shadow-md mb-6">
+          <div className="flex justify-between items-center mb-4">
+            <h2 className="text-xl font-semibold text-(--text-dark)">
+              Grading System
+            </h2>
+            <button
+              onClick={addGradingRow}
+              className="flex items-center gap-2 bg-(--primary) text-white px-4 py-2 rounded-md hover:bg-(--primary-warm) transition-colors"
+            >
+              <Plus size={18} />
+              Add Grade
+            </button>
+          </div>
+
+          <div className="space-y-3">
+            {gradingSystem.map((grade) => (
+              <div
+                key={grade.id}
+                className="flex items-center gap-3 border border-gray-200 p-3 rounded-xl bg-(--bg-light) hover:border-(--primary)/50 transition-all"
+              >
+                <input
+                  type="text"
+                  value={grade.score}
+                  onChange={(e) => updateGradingField(grade.id, 'score', e.target.value)}
+                  className="w-24 border border-gray-200 px-3 py-2 rounded-lg text-center font-bold outline-none focus:border-(--primary) focus:ring-2 focus:ring-(--primary)/20 transition-all"
+                  placeholder="A"
+                />
+                <input
+                  type="text"
+                  value={grade.range}
+                  onChange={(e) => updateGradingField(grade.id, 'range', e.target.value)}
+                  className="w-32 border border-gray-200 px-3 py-2 rounded-lg text-center outline-none focus:border-(--primary) focus:ring-2 focus:ring-(--primary)/20 transition-all"
+                  placeholder="90-100"
+                />
+                <input
+                  type="number"
+                  step="0.1"
+                  value={grade.GPA}
+                  onChange={(e) => updateGradingField(grade.id, 'GPA', parseFloat(e.target.value) || 0)}
+                  className="w-24 border border-gray-200 px-3 py-2 rounded-lg text-center outline-none focus:border-(--primary) focus:ring-2 focus:ring-(--primary)/20 transition-all"
+                  placeholder="4.5"
+                />
+                <span className="flex-1 text-sm text-(--text-gray)">
+                  GPA Scale
+                </span>
+                <button
+                  onClick={() => removeGradingRow(grade.id)}
+                  className="text-red-500 hover:bg-red-50 p-2 rounded-lg transition-all"
+                >
+                  <Trash2 size={18} />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="flex justify-end mt-6">
+        <button
+          disabled={!templateName || columns.length === 0 || !term || !session || isPending}
+          onClick={handleSaveTemplate}
+          className="flex items-center gap-2 px-6 py-3 bg-linear-to-r from-(--primary) to-(--primary-warm) text-white rounded-xl font-semibold hover:shadow-lg hover:scale-105 active:scale-95 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 focus:ring-2 focus:ring-(--primary)/20 focus:outline-none"
+        >
+          <Save size={20} />
+          {isPending ? "Saving..." : "Save Template"}
+        </button>
       </div>
 
       {/* Edit Column Modal */}
@@ -617,7 +859,7 @@ function EditSecondaryTemplate() {
                     onChange={(e) =>
                       setEditingColumn({
                         ...editingColumn,
-                        type: e.target.value as any,
+                        type: e.target.value as ColumnType,
                         isCalculated: e.target.value === "formula" || editingColumn.isCalculated,
                       })
                     }
@@ -648,7 +890,7 @@ function EditSecondaryTemplate() {
                     onChange={(e) =>
                       setEditingColumn({
                         ...editingColumn,
-                        inputType: (e.target.value as any) || undefined,
+                        inputType: (e.target.value as IColumnConfig["inputType"]) || undefined,
                       })
                     }
                     className="w-full border border-gray-300 rounded-md p-2 focus:ring-2 focus:ring-(--primary) focus:border-(--primary)"
