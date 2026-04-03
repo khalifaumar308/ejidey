@@ -10,6 +10,7 @@ import {
   UserCircle,
   ChevronLeft,
   Sparkles,
+  Calendar,
 } from "lucide-react";
 
 const menuItems: {
@@ -71,6 +72,12 @@ const menuItems: {
     path: "Template",
     icon: FileChartColumnIncreasing,
     requiredPermissions: "manage:templates",
+  },
+  {
+    name: "Session Management",
+    path: "SessionManagement",
+    icon: Calendar,
+    requiredPermissions: "manage:sessions",
   },
   {
     name: "AI Generation",

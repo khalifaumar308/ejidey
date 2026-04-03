@@ -12,6 +12,8 @@ import type {
   IResultPayload,
   TemplatesResponse,
   AIGenerationRequest,
+  Session,
+  ISchool,
 } from "../types/TypeChecks";
 import * as api from "../services/base";
 import { useNavigate } from "react-router-dom";
@@ -754,3 +756,127 @@ export const useAssignStudentToParentMutation = () => {
     },
   });
 }
+
+// update school mutation
+export const useUpdateSchoolMutation = (id: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: Partial<ISchool>) => api.updateSchoolById(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-schools", id] });
+      toast.success("School updated successfully!");
+    },
+    onError: (error) => {
+      const err = error as AxiosError<{ message?: string }>;
+      const message =
+        err.response?.data?.message ||
+        err.response?.data ||
+        err.message ||
+        "Unknown error";
+      toast.error(`Failed to update school: ${message}`);
+    },
+  });
+}
+
+// Session Management Mutations
+export const useCreateSessionMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: api.createSession,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["sessions"] });
+      toast.success("Session created successfully");
+    },
+    onError: (error) => {
+      const err = error as AxiosError<{ message?: string }>;
+      const message =
+        err.response?.data?.message ||
+        err.response?.data ||
+        err.message ||
+        "Unknown error";
+      toast.error(`Failed to create session: ${message}`);
+    },
+  });
+};
+
+export const useUpdateSessionMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: Partial<Session> }) =>
+      api.updateSessionById(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["sessions"] });
+      toast.success("Session updated successfully");
+    },
+    onError: (error) => {
+      const err = error as AxiosError<{ message?: string }>;
+      const message =
+        err.response?.data?.message ||
+        err.response?.data ||
+        err.message ||
+        "Unknown error";
+      toast.error(`Failed to update session: ${message}`);
+    },
+  });
+};
+
+export const useDeleteSessionMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: api.deleteSessionById,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["sessions"] });
+      toast.success("Session deleted successfully");
+    },
+    onError: (error) => {
+      const err = error as AxiosError<{ message?: string }>;
+      const message =
+        err.response?.data?.message ||
+        err.response?.data ||
+        err.message ||
+        "Unknown error";
+      toast.error(`Failed to delete session: ${message}`);
+    },
+  });
+};
+
+export const useSetActiveSessionMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: api.setActiveSession,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["sessions"] });
+      queryClient.invalidateQueries({ queryKey: ["currentTerm"] });
+      toast.success("Active session set successfully");
+    },
+    onError: (error) => {
+      const err = error as AxiosError<{ message?: string }>;
+      const message =
+        err.response?.data?.message ||
+        err.response?.data ||
+        err.message ||
+        "Unknown error";
+      toast.error(`Failed to set active session: ${message}`);
+    },
+  });
+};
+
+export const useSetCurrentTermMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: api.setCurrentTerm,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["currentTerm"] });
+      toast.success("Current term set successfully");
+    },
+    onError: (error) => {
+      const err = error as AxiosError<{ message?: string }>;
+      const message =
+        err.response?.data?.message ||
+        err.response?.data ||
+        err.message ||
+        "Unknown error";
+      toast.error(`Failed to set current term: ${message}`);
+    },
+  });
+};

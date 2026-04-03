@@ -6,6 +6,7 @@ import {
   GraduationCap,
   CheckCircle,
   BellElectric,
+  School2Icon,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
@@ -54,7 +55,19 @@ const CreateTemplate = () => {
         "Attendance summary",
       ],
     },
-
+{
+      id: "secondary",
+      name: "Secondary Template",
+      description: "Comprehensive report cards for any Class Secondary Level",
+      icon: School2Icon,
+      color: "from-emerald-500 to-emerald-600",
+      bgColor: "bg-emerald-50",
+      features: [
+        "Subject-based grading",
+        "Behaviour & psychomotor ratings",
+        "Attendance summary",
+      ],
+    },
     {
       id: "custom",
       name: "Custom Template",

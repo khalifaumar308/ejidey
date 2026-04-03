@@ -14,6 +14,7 @@ import type {
   AIGenerationRequest,
   AIGeneration,
   ICurrentUser,
+  ISchool,
 } from "../types/TypeChecks";
 const api = axios.create({
   // baseURL: "http://localhost:5000/api/",
@@ -294,6 +295,54 @@ export const deleteTemplateById = async (id: string) => {
   return response.data;
 };
 
+// ====================== Session Management Endpoints ======================
+export const fetchSessions = async () => {
+  const response = await api.get("/sessions");
+  return response.data;
+};
+
+export const createSession = async (data: {
+  name: string;
+  startYear: number;
+  endYear: number;
+}) => {
+  const response = await api.post("/sessions", data);
+  return response.data;
+};
+
+export const updateSessionById = async (
+  id: string,
+  data: Partial<{
+    name: string;
+    startYear: number;
+    endYear: number;
+    isActive: boolean;
+  }>
+) => {
+  const response = await api.patch(`/sessions/${id}`, data);
+  return response.data;
+};
+
+export const deleteSessionById = async (id: string) => {
+  const response = await api.delete(`/sessions/${id}`);
+  return response.data;
+};
+
+export const setActiveSession = async (sessionId: string) => {
+  const response = await api.patch("/sessions/set-active", { sessionId });
+  return response.data;
+};
+
+export const setCurrentTerm = async (data: { term: string; session: string }) => {
+  const response = await api.patch("/school/current-term", data);
+  return response.data;
+};
+
+export const getCurrentTerm = async () => {
+  const response = await api.get("/school/current-term");
+  return response.data;
+};
+
 // ====================== Student Results Endpoints ======================
 export const addStudentResult = async (
   studentId: string,
@@ -412,6 +461,22 @@ export const createSchool = async (data: FormData) => {
   });
   return response.data;
 };
+
+//get school by id
+export const fetchSchoolById = async (id: string) => {
+  const response = await api.get<{
+      success: boolean,
+      message: string,
+      data: { school:ISchool }}>(`/admin/schools/${id}`);
+  return response.data;
+};
+
+export const updateSchoolById = async (id: string, data: Partial<ISchool>) => {
+  console.log("Updating school with ID:", id, "Data:", data);
+  const response = await api.put(`/admin/schools/${id}`, data);
+  return response.data;
+};
+
 
 // aigeneration routes
 export const generateLessonPlanNote = async (data: AIGenerationRequest) => {

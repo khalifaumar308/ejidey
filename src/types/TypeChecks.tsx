@@ -72,6 +72,28 @@ export interface IChildClass {
   section: string;
 }
 
+export interface ISchool {
+  name: string;
+  logo?: string;
+  logoUrl?: string;
+  accentColor?: string;
+  address?: string;
+  phone?: string;
+  email?: string;
+
+  currentTerm: string;
+  currentSession: string;
+
+  sessions: string[]; // History of academic years
+  terms: string[]; // ["1st Term", "2nd Term", "3rd Term"]
+
+  gradingScale?: string;
+  subscription?: "free" | "basic" | "premium"; // Subscription tier
+  status?: "active" | "inactive" | "suspended"; // School status
+
+}
+
+
 export interface IUserById {
   _id: string;
   id?: string;
@@ -490,4 +512,19 @@ export interface ISchool {
 
 export interface ICurrentUser extends Omit<IUserById, "schoolId"> {
   schoolId: ISchool;
+}
+
+// ======================= SESSION TYPES =======================
+export interface Session {
+  _id: string;
+  name: string;
+  startYear: number;
+  endYear: number;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface CurrentTerm {
+  term: "first" | "second" | "third";
+  session: string;
 }

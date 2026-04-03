@@ -118,6 +118,31 @@ export const useFetchSuperAdminSchools = () => {
   });
 };
 
+// fetch school by id
+export const useFetchSchoolById = (id: string) => {
+  return useQuery({
+    queryKey: ["admin-schools", id],
+    queryFn: () => api.fetchSchoolById(id),
+    enabled: !!id,
+  });
+};
+
+
+// Session Management Queries
+export const useFetchSessions = () => {
+  return useQuery({
+    queryKey: ["sessions"],
+    queryFn: api.fetchSessions,
+  });
+};
+
+export const useGetCurrentTerm = () => {
+  return useQuery({
+    queryKey: ["currentTerm"],
+    queryFn: api.getCurrentTerm,
+  });
+};
+
 // ======================= AI GENERATION QUERIES =======================
 
 export const useFetchAIGenerations = () => {

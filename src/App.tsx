@@ -27,6 +27,8 @@ import PrimaryTemplate from "./pages/Template/primaryTemplate";
 import EditPrimaryTemplate from "./pages/Template/edit TemplatePrimary";
 import SuperAdminDashboard from "./pages/superAdminDashboard";
 import AIGenerationPage from "./pages/AIGeneration";
+import SecondaryTemplate from "./pages/Template/EditSecondaryTemplate";
+import SessionManagement from "./pages/SessionManagement";
 function App() {
   return (
     <main>
@@ -47,6 +49,7 @@ function App() {
             <Route path="Users/:id" element={<Userdetails />} />
             <Route path="Parents" element={<Parents />} />
             <Route path="Parents/:id" element={<Userdetails />} />
+            {/* <Route path="Teachers" element={<Users />} /> */}
             <Route path="Subjects" element={<Subjects />} />
             <Route path="Classes" element={<ClassPage />} />
             <Route path="Classes/:id" element={<ClassDetails />} />
@@ -57,6 +60,7 @@ function App() {
             <Route path="CreateTemplate" element={<CreateTemplate />} />
             <Route path="Template" element={<TemplatePage />} />
             <Route path="Template/edit/:id" element={<EditNurseryTemplate />} />
+            <Route path="SessionManagement" element={<SessionManagement />} />
             <Route
               path="Students/:id/report_card/:resultId"
               element={<ResultDetails />}
@@ -72,6 +76,10 @@ function App() {
             <Route
               path="templates/create/nursery"
               element={<NurseryTemplate />}
+            />
+            <Route
+              path="templates/create/secondary"
+              element={<SecondaryTemplate />}
             />
             <Route
               path="templates/create/custom"

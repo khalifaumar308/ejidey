@@ -29,6 +29,7 @@ const ROLES = {
     "view:subjects",
     "manage:templates",
     "manage:school",
+    "manage:sessions",
     "view:aigenerations",
     "add:aigenerations",
     "delete:aigenerations",
