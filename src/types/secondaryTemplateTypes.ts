@@ -61,3 +61,52 @@ export interface ISecondaryTemplate {
 }
 
 export type ISecondaryTemplateInput = Omit<ISecondaryTemplate, "_id" | "schoolId" >
+
+export interface ISecondaryResultColumnValue {
+  columnId: string;
+  value: string | number | null;
+}
+
+export interface ISecondaryResultScoreRow {
+  subject: string;
+  values: ISecondaryResultColumnValue[];
+}
+
+export interface ISecondaryStudentResult {
+  _id: string;
+  schoolId: string; // Reference to School
+  studentId: string;
+  classId: string;
+  teacherId: string;
+  template: string;
+  scores: ISecondaryResultScoreRow[];
+  behaviouralSkills: {
+    skillId: string;
+    grade: string;
+  }[];
+  psychomotorSkills: {
+    skillId: string;
+    grade: string;
+  }[];
+
+  attendance: { schoolOpen: string; present: string; absent: string };
+  comments: {
+    teacher: string;
+    headTeacher: string;
+  };
+
+  term: string;
+  session: string;
+
+  status: 'draft' | 'published' | 'archived';
+  publishedAt?: Date;
+  publishedBy?: string;
+};
+
+//create a type excludeing _id, schoolId, teacherId, status, publishedAt, publishedBy from ISecondaryStudentResult
+export type ISecondaryStudentResultInput = Omit<ISecondaryStudentResult, "_id" | "schoolId" | "teacherId" | "status" | "publishedAt" | "publishedBy">;
+
+// result with populated templateId
+export interface ISecondaryStudentResultPopulated extends Omit<ISecondaryStudentResult, "template"> {
+  template: ISecondaryTemplate;
+}

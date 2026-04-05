@@ -17,7 +17,7 @@ import type {
 } from "../types/TypeChecks";
 import * as api from "../services/base";
 import { useNavigate } from "react-router-dom";
-import type { ISecondaryTemplateInput } from "../types/secondaryTemplateTypes";
+import type { ISecondaryStudentResultInput, ISecondaryTemplateInput } from "../types/secondaryTemplateTypes";
 
 export const useLoginMutation = () => {
   const queryClient = useQueryClient();
@@ -939,5 +939,27 @@ export const useDeleteSecondaryTemplateMutation = () => {
         "Unknown error";
       toast.error(`Deletion failed: ${message}`);
     },
+  });
+}
+
+//secondary results
+
+export const useAddSecondaryResultMutation = (studentId: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: ISecondaryStudentResultInput) => api.createSecondaryResult(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["students", studentId] });
+      toast.success("Result added successfully!");
+    },
+    onError: (error) => {
+      const err = error as AxiosError<{ message?: string }>;
+      const message =
+        err.response?.data?.message ||
+        err.response?.data ||
+        err.message ||
+        "Unknown error";
+      toast.error(`Adding result failed: ${message}`);
+    }
   });
 }

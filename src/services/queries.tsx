@@ -181,7 +181,65 @@ export const useFetchSecondaryTemplates = () => {
 export const useFetchSecondaryTemplateById = (id: string) => {
   return useQuery({
     queryKey: ["secondary-templates", id],
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
     queryFn: () => api.fetchSecondaryTemplateById(id),
     enabled: !!id,
+  });
+};
+
+// secondary results queries
+export const useFetchSecondaryResults = (params?: {
+  status?: string;
+  classId?: string;
+  session?: string;
+  term?: string;
+}) => {
+  return useQuery({
+    queryKey: ["secondary-results", params?.status, params?.classId, params?.session, params?.term],
+    queryFn: () => api.getSecondaryResults(params ?? {}),
+  });
+};
+
+export const useFetchSecondaryResultsByClass = (
+  classId: string,
+  params?: { status?: string; term?: string; session?: string }
+) => {
+  return useQuery({
+    queryKey: ["secondary-results", "class", classId, params?.status, params?.term, params?.session],
+    queryFn: () => api.getSecondaryResultsByClass(classId, params ?? {}),
+    enabled: !!classId,
+  });
+};
+
+export const useFetchSecondaryResultById = (id: string) => {
+  return useQuery({
+    queryKey: ["secondary-results", id],
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
+    queryFn: () => api.getSecondaryResultById(id),
+    enabled: !!id,
+  });
+};
+
+export const useFetchSecondaryResultsForStudent = (params: {
+  term?: string;
+  session?: string;
+  studentId: string;
+}) => {
+  return useQuery({
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
+    queryKey: ["secondary-results", "student", params?.studentId],
+    queryFn: () => api.getSecondaryResultsForStudent(params),
+    enabled: !!params?.studentId,
+  });
+};
+
+export const useFetchClassSubjects = (classId: string) => {
+  return useQuery({
+    queryKey: ["class-subjects", classId],
+    queryFn: () => api.getClassSubjects(classId),
+    enabled: !!classId,
   });
 };

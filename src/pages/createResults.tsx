@@ -73,6 +73,7 @@ const CreateResults = () => {
   const { mutate: addResult, isPending } = useAddStudentResultMutation(
     studentId || ""
   );
+
   // console.log("Template Data:", templateData);
 
   // State for form data

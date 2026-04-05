@@ -10,6 +10,7 @@ import Studentpage from "./pages/students";
 import StudentDetails from "./pages/students_details";
 import CreateTemplate from "./pages/Template/createTemaplate";
 import NurseryTemplate from "./pages/Template/nurseryTemplate";
+import CreateSecondaryResults from "./pages/CreateSecondaryResults";
 import MidtermTemplate from "./pages/Template/midtermTemplate";
 import TemplatePage from "./pages/Template/Template";
 import CreateResults from "./pages/createResults";
@@ -29,6 +30,7 @@ import SuperAdminDashboard from "./pages/superAdminDashboard";
 import AIGenerationPage from "./pages/AIGeneration";
 import SecondaryTemplate from "./pages/Template/EditSecondaryTemplate";
 import SessionManagement from "./pages/SessionManagement";
+import ViewSecondaryResult from "./pages/ViewSecondaryResult";
 function App() {
   return (
     <main>
@@ -66,6 +68,10 @@ function App() {
               element={<ResultDetails />}
             />
             <Route
+              path="Students/:id/report_card/:resultId/Template/:templateId"
+              element={<ViewSecondaryResult/>}
+            />
+            <Route
               path="Template/Midedit/:id"
               element={<EditMidtermTemplate />}
             />
@@ -101,6 +107,7 @@ function App() {
               path="Students/:id/create-result"
               element={<CreateResults />}
             />
+            <Route path="Students/:id/:classId/create-secondary-result" element={<CreateSecondaryResults />} />
           </Route>
         </Route>
       </Routes>

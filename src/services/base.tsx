@@ -15,8 +15,9 @@ import type {
   AIGeneration,
   ICurrentUser,
   ISchool,
+  IClassSubject,
 } from "../types/TypeChecks";
-import type { ISecondaryTemplate, ISecondaryTemplateInput } from "../types/secondaryTemplateTypes";
+import type { ISecondaryStudentResultInput, ISecondaryStudentResult, ISecondaryStudentResultPopulated, ISecondaryTemplate, ISecondaryTemplateInput } from "../types/secondaryTemplateTypes";
 const api = axios.create({
   // baseURL: "http://localhost:5000/api/",
   baseURL: "https://skool-ms-server.onrender.com/api/",
@@ -157,6 +158,11 @@ export const fetchClasses = async (teacherId?: string) => {
 };
 export const createClass = async (data: IClassPayload) => {
   const response = await api.post("/classes/", data);
+  return response.data;
+};
+
+export const getClassSubjects = async (id: string) => {
+  const response = await api.get<{data: IClassSubject[]}>(`/classes/${id}/subjects`);
   return response.data;
 };
 
@@ -528,3 +534,196 @@ export const updateSecondaryTemplateById = async (id: string, data: Partial<ISec
   const response = await api.put(`/secondary-templates/${id}`, data);
   return response.data;
 };
+// Secondary Results
+
+/**
+ * Create a new secondary result
+ * @param {Object} data - The result data
+ * @param {string} data.studentId - Student ID
+ * @param {string} data.template - Template ID
+ * @param {string} data.classId - Class ID
+ * @param {string} data.term - Academic term
+ * @param {string} data.session - Academic session
+ * @param {Object} data.scores - Score data
+ * @param {Object} data.behaviouralSkills - Behavioural skills data
+ * @param {Object} data.psychomotorSkills - Psychomotor skills data
+ * @returns {Promise} API response
+ */
+export const createSecondaryResult = async (data: ISecondaryStudentResultInput) => {
+  const response = await api.post<{
+    success: boolean,
+    message: string,
+    data: ISecondaryStudentResult
+  }>('/secondary-results', data);
+  return response.data;
+};
+
+/**
+ * Get all secondary results for the authenticated user's school
+ * @param {Object} params - Query parameters
+ * @param {string} params.status - Filter by status (draft, published, archived)
+ * @param {string} params.classId - Filter by class ID
+ * @param {string} params.session - Filter by session
+ * @param {string} params.term - Filter by term
+ * @returns {Promise} API response with results array
+ */
+export const getSecondaryResults = async (params: { status?: string; classId?: string; session?: string; term?: string }) => {
+  const response = await api.get<{
+    success: boolean;
+    count: number;
+    data: ISecondaryStudentResult[];
+  }>('/secondary-results', { params });
+  return response.data;
+};
+
+/**
+ * Get secondary results for a specific class
+ * @param {string} classId - Class ID
+ * @param {Object} params - Query parameters
+ * @param {string} params.status - Filter by status
+ * @param {string} params.term - Filter by term
+ * @param {string} params.session - Filter by session
+ * @returns {Promise} API response with results array
+ */
+export const getSecondaryResultsByClass = async (classId:string, params: { status?: string; term?: string; session?: string }) => {
+  const response = await api.get<{
+    success: boolean;
+    count: number;
+    data: ISecondaryStudentResult[];
+  }>(`/secondary-results/class/${classId}`, { params });
+  return response.data;
+};
+
+/**
+ * Get a specific secondary result by ID
+ * @param {string} id - Result ID
+ * @returns {Promise} API response with result data
+ */
+export const getSecondaryResultById = async (id:string) => {
+  const response = await api.get<{
+    success: boolean;
+    message: string;
+    data: ISecondaryStudentResultPopulated;
+  }>(`/secondary-results/${id}`);
+  return response.data;
+};
+
+/**
+ * Get secondary results for the authenticated student
+ * @param {Object} params - Query parameters
+ * @param {string} params.term - Filter by term
+ * @param {string} params.session - Filter by session
+ * @returns {Promise} API response with results array
+ */
+export const getSecondaryResultsForStudent = async (params: { term?: string; session?: string, studentId: string }) => {
+  const response = await api.get<{
+    success: boolean;
+    message: string;
+    data: ISecondaryStudentResultPopulated[];
+  }>('/secondary-results/student/results', { params });
+  return response.data;
+};
+
+/**
+ * Update a secondary result
+ * @param {string} id - Result ID
+ * @param {Object} data - Updated result data
+ * @returns {Promise} API response with updated result
+ */
+export const updateSecondaryResult = async (id:string, data:Partial<ISecondaryStudentResult>) => {
+  const response = await api.put(`/secondary-results/${id}`, data);
+  return response.data;
+};
+
+/**
+ * Delete a secondary result (soft delete)
+ * @param {string} id - Result ID
+ * @returns {Promise} API response
+ */
+export const deleteSecondaryResult = async (id:string) => {
+  const response = await api.delete(`/secondary-results/${id}`);
+  return response.data;
+};
+
+/**
+ * Update the status of a secondary result
+ * @param {string} id - Result ID
+ * @param {string} status - New status (draft, published, archived)
+ * @returns {Promise} API response with updated result
+ */
+export const updateSecondaryResultStatus = async (id:string, status: 'draft' | 'published' | 'archived') => {
+  const response = await api.put(`/secondary-results/${id}/status`, { status });
+  return response.data;
+};
+
+// Bulk operations (if needed in the future)
+
+/**
+ * Bulk create secondary results
+ * @param {Array} results - Array of result objects
+ * @returns {Promise} API response
+ */
+// export const bulkCreateSecondaryResults = async (results) => {
+//   const response = await api.post('/secondary-results/bulk', { results });
+//   return response.data;
+// };
+
+/**
+ * Bulk update secondary results
+ * @param {Array} updates - Array of update objects with id and data
+ * @returns {Promise} API response
+ */
+// export const bulkUpdateSecondaryResults = async (updates) => {
+//   const response = await api.put('/secondary-results/bulk', { updates });
+//   return response.data;
+// };
+
+/**
+ * Bulk delete secondary results
+ * @param {Array} ids - Array of result IDs to delete
+ * @returns {Promise} API response
+ */
+// export const bulkDeleteSecondaryResults = async (ids) => {
+//   const response = await api.delete('/secondary-results/bulk', { data: { ids } });
+//   return response.data;
+// };
+
+// Utility functions
+
+/**
+ * Get secondary results statistics
+ * @param {Object} params - Query parameters for filtering
+ * @returns {Promise} API response with statistics
+ */
+export const getSecondaryResultsStats = async (params = {}) => {
+  const response = await api.get('/secondary-results/stats', { params });
+  return response.data;
+};
+
+/**
+ * Export secondary results to CSV/PDF
+ * @param {Object} params - Export parameters
+ * @param {string} params.format - Export format (csv, pdf)
+ * @param {Array} params.resultIds - IDs of results to export
+ * @returns {Promise} API response with file data
+ */
+// export const exportSecondaryResults = async (params) => {
+//   const response = await api.post('/secondary-results/export', params, {
+//     responseType: 'blob'
+//   });
+//   return response.data;
+// };
+
+/**
+ * Import secondary results from CSV
+ * @param {FormData} formData - Form data with CSV file
+ * @returns {Promise} API response
+ */
+// export const importSecondaryResults = async (formData) => {
+//   const response = await api.post('/secondary-results/import', formData, {
+//     headers: {
+//       'Content-Type': 'multipart/form-data'
+//     }
+//   });
+//   return response.data;
+// };

@@ -18,9 +18,10 @@ import {
   Clock,
   Power,
   CheckCircle,
+  View,
 } from "lucide-react";
-import { useParams, useNavigate } from "react-router-dom";
-import { useFetchStudentById } from "../services/queries";
+import { useParams, useNavigate, Link } from "react-router-dom";
+import { useFetchSecondaryResultsForStudent, useFetchStudentById } from "../services/queries";
 import type { StudentResultRef } from "../types/TypeChecks";
 import {
   useDeleteStudentMutation,
@@ -41,11 +42,11 @@ const StudentDetails = () => {
   const [activateModal, setActivateModal] = useState(false);
   const { data: studentQuery, isLoading } = useFetchStudentById(id || "");
   const [isEditing, setIsEditing] = useState(false);
-  if (isLoading) {
+  const { data: secondaryResultsData, isLoading: isSecondaryResultsLoading } = useFetchSecondaryResultsForStudent({ studentId: id || "" });
+  if (isLoading || isSecondaryResultsLoading) {
     return <div>Loading...</div>;
   }
   const studentData = studentQuery.data || {};
-  // console.log(studentData);
   const getInitials = (name: string) => {
     return name
       .split(" ")
@@ -94,7 +95,7 @@ const StudentDetails = () => {
         return "bg-gray-100 text-gray-700 border-gray-200";
     }
   };
-
+  // const page = studentData?.classId.level === "Secondary"? 'create-secondary-result' : 'create-result';
   return (
     <section className="w-full p-4 md:p-6 bg-[var(--bg-light)] h-[90vh] overflow-y-auto">
       {/* Back Button */}
@@ -149,11 +150,10 @@ const StudentDetails = () => {
                       {studentData.studentId}
                     </span>
                     <span
-                      className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${
-                        studentData.active
+                      className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${studentData.active
                           ? "bg-green-100 text-green-700 border border-green-200"
                           : "bg-gray-100 text-gray-700 border border-gray-200"
-                      }`}
+                        }`}
                     >
                       {studentData.active ? "Active" : "Inactive"}
                     </span>
@@ -167,49 +167,49 @@ const StudentDetails = () => {
               { id: user.id, role: user.role },
               "edit_delete:Studentprofile"
             ) && (
-              <div className="flex gap-3">
-                {isEditing ? (
-                  <>
-                    <button
-                      onClick={() => setIsEditing(false)}
-                      className="flex items-center gap-2 px-4 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[var(--text-dark)] font-medium hover:bg-[var(--bg-light)] transition-all"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                    <button
-                      onClick={handleSave}
-                      className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-[var(--primary)] to-[var(--primary-warm)] text-white rounded-xl font-medium hover:shadow-lg transition-all"
-                    >
-                      <Save className="w-4 h-4" />
-                    </button>
-                  </>
-                ) : (
-                  <div className="flex gap-2 items-center">
-                    <button
-                      onClick={() => setIsEditing(true)}
-                      className="flex items-center gap-2 px-4 py-2.5 bg-blue-50 text-blue-600 rounded-xl font-medium hover:bg-blue-100 transition-all"
-                    >
-                      <Edit className="w-4 h-4" />
-                    </button>
-                    {studentData.active ? (
+                <div className="flex gap-3">
+                  {isEditing ? (
+                    <>
                       <button
-                        onClick={() => setShowDeleteModal(true)}
-                        className="flex-1 flex items-center justify-center gap-2 p-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors font-medium text-sm"
+                        onClick={() => setIsEditing(false)}
+                        className="flex items-center gap-2 px-4 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[var(--text-dark)] font-medium hover:bg-[var(--bg-light)] transition-all"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <X className="w-4 h-4" />
                       </button>
-                    ) : (
                       <button
-                        onClick={() => setActivateModal(true)}
-                        className="flex-1 flex items-center justify-center gap-2 p-2 bg-green-50 text-green-600 rounded-lg hover:bg-green-100 transition-colors font-medium text-sm"
+                        onClick={handleSave}
+                        className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-[var(--primary)] to-[var(--primary-warm)] text-white rounded-xl font-medium hover:shadow-lg transition-all"
                       >
-                        <Power className="w-3.5 h-3.5" />
+                        <Save className="w-4 h-4" />
                       </button>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
+                    </>
+                  ) : (
+                    <div className="flex gap-2 items-center">
+                      <button
+                        onClick={() => setIsEditing(true)}
+                        className="flex items-center gap-2 px-4 py-2.5 bg-blue-50 text-blue-600 rounded-xl font-medium hover:bg-blue-100 transition-all"
+                      >
+                        <Edit className="w-4 h-4" />
+                      </button>
+                      {studentData.active ? (
+                        <button
+                          onClick={() => setShowDeleteModal(true)}
+                          className="flex-1 flex items-center justify-center gap-2 p-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors font-medium text-sm"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => setActivateModal(true)}
+                          className="flex-1 flex items-center justify-center gap-2 p-2 bg-green-50 text-green-600 rounded-lg hover:bg-green-100 transition-colors font-medium text-sm"
+                        >
+                          <Power className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
           </div>
         </div>
       </div>
@@ -240,7 +240,7 @@ const StudentDetails = () => {
                 {studentData?.classId?.name || "Not Assigned"}
               </p>
               <p className="text-xs text-[var(--text-gray)] mt-1">
-                {studentData?.classId?.section || ""}
+                {studentData?.classId?.level || ""}
               </p>
             </div>
             <div className="w-14 h-14 rounded-full bg-gradient-to-br from-[var(--primary)] to-[var(--primary-warm)] flex items-center justify-center">
@@ -456,20 +456,23 @@ const StudentDetails = () => {
                   { id: user.id, role: user.role },
                   "Add:results"
                 ) && (
-                  <button
-                    type="button"
-                    onClick={() => navigate(`/Students/${id}/create-result`)}
-                    className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-[var(--primary)] to-[var(--primary-warm)] text-white rounded-xl font-medium hover:shadow-lg transition-all hover:scale-105"
-                  >
-                    <Plus className="w-4 h-4" />
-                    Create Report
-                  </button>
-                )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const page = studentData?.classId.level === "Secondary" ? `/Students/${id}/${studentData?.classId._id}/create-secondary-result` : `/Students/${id}/create-result`;
+                        navigate(page)
+                      }}
+                      className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-[var(--primary)] to-[var(--primary-warm)] text-white rounded-xl font-medium hover:shadow-lg transition-all hover:scale-105"
+                    >
+                      <Plus className="w-4 h-4" />
+                      Create Report
+                    </button>
+                  )}
               </div>
 
               {/* Results List */}
               <div className="space-y-4 h-[40vh] overflow-y-auto custom-scroll">
-                {studentData.results.length > 0 ? (
+                {(studentData?.classId?.level !=="Secondary" && studentData.results.length > 0) ? (
                   studentData.results
                     .map((result: StudentResultRef) => (
                       <div
@@ -540,34 +543,108 @@ const StudentDetails = () => {
                       </div>
                     ))
                     .reverse()
-                ) : (
-                  <div className="text-center py-12">
-                    <FileText
-                      size={48}
-                      className="text-gray-300 mx-auto mb-4"
-                    />
-                    <p className="font-medium text-[var(--text-gray)] mb-2">
-                      No report cards yet
-                    </p>
-                    <p className="text-sm text-[var(--text-gray)] mb-4">
-                      Create the first report card for this student
-                    </p>
-                    {hasPermission(
-                      { id: user.id, role: user.role },
-                      "Add:results"
-                    ) && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          navigate(`/Students/${id}/create-result`)
-                        }
-                        className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-[var(--primary)] to-[var(--primary-warm)] text-white rounded-lg font-medium hover:shadow-md transition-all"
+                ): secondaryResultsData && secondaryResultsData.data.length > 0 ?(
+                  secondaryResultsData.data
+                    .map((rst) => (
+                      <div
+                        key={rst._id}
+                        className="border border-gray-200 rounded-xl p-4 hover:border-[var(--primary)] hover:shadow-md transition-all group"
                       >
-                        <Plus className="w-4 h-4" />
-                        Create First Report
-                      </button>
-                    )}
-                  </div>
+                        <div className="flex items-start justify-between mb-3">
+                          <div className="flex items-center gap-3">
+                            <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-[var(--primary)] to-[var(--primary-warm)] flex items-center justify-center">
+                              <FileText size={24} className="text-white" />
+                            </div>
+                            <div>
+                              <h3 className="font-bold text-[var(--text-dark)]">
+                                {rst.term}
+                              </h3>
+                              <p className="text-sm text-[var(--text-gray)]">
+                                {rst.session}
+                              </p>
+                            </div>
+                          </div>
+                          <span
+                            className={`inline-flex items-center px-3 py-1 rounded-lg text-xs font-medium border ${getTemplateColor(
+                              "Secondary"
+                            )}`}
+                          >
+                            Secondary
+                          </span>
+                        </div>
+
+                        <div className="flex items-center justify-between text-sm mb-3">
+                          <div className="flex items-center gap-2 text-[var(--text-gray)]">
+                            <User size={14} />
+                            <span>
+                              Teacher: {rst.teacherId?.name}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2 text-[var(--text-gray)]">
+                            <Calendar size={14} />
+                            <span>
+                              {new Date(
+                                rst.createdAt
+                              ).toLocaleDateString()}
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Action Buttons */}
+                        <div className="flex gap-2">
+                          <a
+                            href={`/Students/${studentData?._id}/report_card/${rst._id}/Template/${rst.template._id}`}
+                            // onClick={() =>{
+                            //   const link = `/Students/${studentData?._id}/report_card/${rst._id}/Template/${rst.template._id}`
+                            //   return navigate(link)
+                            // }}
+                            className="cursor-pointer flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition-all font-medium text-sm"
+                          >
+                            <Eye size={16} />
+                            View Report
+                          </a>
+                          <button className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-green-50 text-green-600 rounded-lg hover:bg-green-100 transition-all font-medium text-sm">
+                            <Send size={16} />
+                            Send to Parent
+                          </button>
+                          <button className="flex items-center justify-center gap-2 px-3 py-2 bg-purple-50 text-purple-600 rounded-lg hover:bg-purple-100 transition-all font-medium text-sm">
+                            <Download size={16} />
+                          </button>
+                        </div>
+                      </div>
+                    ))
+                    .reverse()
+                ): (
+                  <></>
+                  // <div className="text-center py-12">
+                  //   <FileText
+                  //     size={48}
+                  //     className="text-gray-300 mx-auto mb-4"
+                  //   />
+                  //   <p className="font-medium text-[var(--text-gray)] mb-2">
+                  //     No report cards yet
+                  //   </p>
+                  //   <p className="text-sm text-[var(--text-gray)] mb-4">
+                  //     Create the first report card for this student
+                  //   </p>
+                  //   {hasPermission(
+                  //     { id: user.id, role: user.role },
+                  //     "Add:results"
+                  //   ) && (
+                  //       <button
+                  //         type="button"
+                  //         onClick={() => {
+                  //           const page = studentData?.classId.level === "Secondary" ? `/Students/${id}/${studentData?.classId._id}/create-secondary-result` : `/Students/${id}/create-result`;
+                  //           navigate(page)
+                  //         }
+                  //         }
+                  //         className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-[var(--primary)] to-[var(--primary-warm)] text-white rounded-lg font-medium hover:shadow-md transition-all"
+                  //       >
+                  //         <Plus className="w-4 h-4" />
+                  //         Create First Report
+                  //       </button>
+                  //     )}
+                  // </div>
                 )}
               </div>
             </div>
