@@ -117,7 +117,7 @@ const Parents = () => {
                   Role
                 </th>
                 <th className="px-6 py-4 text-left text-sm font-semibold">
-                  Classes
+                  Children
                 </th>
                 <th className="px-6 py-4 text-center text-sm font-semibold">
                   Actions
@@ -172,8 +172,8 @@ const Parents = () => {
                         size={16}
                         className="text-[var(--text-gray)]"
                       />
-                      {user.assignedClasses.length}{" "}
-                      {user.assignedClasses.length === 1 ? "class" : "classes"}
+                      {user.children.length}{" "}
+                      {user.children.length === 1 ? "child" : "children"}
                     </span>
                   </td>
 
