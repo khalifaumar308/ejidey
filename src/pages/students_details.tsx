@@ -18,14 +18,15 @@ import {
   Clock,
   Power,
   CheckCircle,
-  View,
+  Upload,
 } from "lucide-react";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { useFetchSecondaryResultsForStudent, useFetchStudentById } from "../services/queries";
 import type { StudentResultRef } from "../types/TypeChecks";
 import {
   useDeleteStudentMutation,
   useActivateStudentMutation,
+  useUploadStudentPictureMutation,
 } from "../services/mutation";
 import { hasPermission } from "../lib/permissions";
 
@@ -39,7 +40,10 @@ const StudentDetails = () => {
   const navigate = useNavigate();
   const { mutate: deleteStudent } = useDeleteStudentMutation();
   const { mutate: activateStudent } = useActivateStudentMutation();
+  const { mutate: uploadStudentPicture, isPending: isUploading } = useUploadStudentPictureMutation();
   const [activateModal, setActivateModal] = useState(false);
+  const [uploadingFile, setUploadingFile] = useState<File | null>(null);
+  const [showUploadModal, setShowUploadModal] = useState(false);
   const { data: studentQuery, isLoading } = useFetchStudentById(id || "");
   const [isEditing, setIsEditing] = useState(false);
   const { data: secondaryResultsData, isLoading: isSecondaryResultsLoading } = useFetchSecondaryResultsForStudent({ studentId: id || "" });
@@ -71,6 +75,30 @@ const StudentDetails = () => {
 
   const handleSave = () => {
     setIsEditing(false);
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setUploadingFile(file);
+    }
+  };
+
+  const handleUploadProfilePhoto = () => {
+    if (!uploadingFile || !id) return;
+
+    const formData = new FormData();
+    formData.append("file", uploadingFile);
+
+    uploadStudentPicture(
+      { file: formData, studentId: id },
+      {
+        onSuccess: () => {
+          setUploadingFile(null);
+          setShowUploadModal(false);
+        },
+      }
+    );
   };
 
   const handleSoftDelete = () => {
@@ -323,6 +351,59 @@ const StudentDetails = () => {
               </div>
             </div>
           </div>
+
+          {/* Upload Profile Photo Section */}
+          
+            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+              <h2 className="text-lg font-bold text-[var(--text-dark)] mb-4 flex items-center gap-2">
+                <Upload size={20} className="text-[var(--primary)]" />
+                Profile Photo
+              </h2>
+
+              <div className="space-y-4">
+                {studentData.profilePhoto && (
+                  <div className="relative">
+                    <img
+                      src={studentData.profilePhoto}
+                      alt="Profile"
+                      className="w-full h-40 rounded-lg object-cover border-2 border-gray-200"
+                    />
+                    <div className="absolute inset-0 bg-black/40 rounded-lg opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center">
+                      <button
+                        onClick={() => setShowUploadModal(true)}
+                        className="flex items-center gap-2 px-3 py-2 bg-[var(--primary)] text-white rounded-lg font-medium hover:bg-opacity-90 transition-all"
+                      >
+                        <Upload size={16} />
+                        Change Photo
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {!studentData.profilePhoto && (
+                  <div
+                    onClick={() => setShowUploadModal(true)}
+                    className="w-full h-40 border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center cursor-pointer hover:border-[var(--primary)] hover:bg-[var(--primary)]/5 transition-all group"
+                  >
+                    <div className="text-center">
+                      <Upload size={28} className="text-gray-400 mx-auto mb-2 group-hover:text-[var(--primary)]" />
+                      <p className="text-sm font-medium text-gray-600 group-hover:text-[var(--primary)]">
+                        Click to upload profile photo
+                      </p>
+                      <p className="text-xs text-gray-400">PNG, JPG, GIF up to 10MB</p>
+                    </div>
+                  </div>
+                )}
+
+                <button
+                  onClick={() => setShowUploadModal(true)}
+                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-50 text-blue-600 rounded-xl font-medium hover:bg-blue-100 transition-all"
+                >
+                  <Upload size={16} />
+                  {studentData.profilePhoto ? "Change Photo" : "Upload Photo"}
+                </button>
+              </div>
+            </div>
 
           {/* Parent Information */}
           {studentData.parentId && (
@@ -577,14 +658,14 @@ const StudentDetails = () => {
                           <div className="flex items-center gap-2 text-[var(--text-gray)]">
                             <User size={14} />
                             <span>
-                              Teacher: {rst.teacherId?.name}
+                              Teacher: {rst.teacherId}
                             </span>
                           </div>
                           <div className="flex items-center gap-2 text-[var(--text-gray)]">
                             <Calendar size={14} />
                             <span>
                               {new Date(
-                                rst.createdAt
+                               rst.createdAt
                               ).toLocaleDateString()}
                             </span>
                           </div>
@@ -729,6 +810,88 @@ const StudentDetails = () => {
           </div>
         )}
       </div>
+
+      {/* ================= UPLOAD PROFILE PHOTO MODAL ================= */}
+      {showUploadModal && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fadeIn">
+          <div className="bg-white w-full max-w-md rounded-2xl shadow-2xl p-6 animate-scaleIn">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-bold text-[var(--text-dark)]">
+                Upload Profile Photo
+              </h2>
+              <button
+                onClick={() => {
+                  setShowUploadModal(false);
+                  setUploadingFile(null);
+                }}
+                className="p-1 hover:bg-gray-100 rounded-lg transition-colors"
+              >
+                <X size={20} className="text-gray-600" />
+              </button>
+            </div>
+
+            <div className="mb-6">
+              <label className="block w-full">
+                <div className="relative border-2 border-dashed border-gray-300 rounded-lg p-6 hover:border-[var(--primary)] hover:bg-[var(--primary)]/5 transition-all cursor-pointer group">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleFileChange}
+                    className="hidden"
+                  />
+                  <div className="text-center">
+                    <Upload size={32} className="text-gray-400 mx-auto mb-2 group-hover:text-[var(--primary)]" />
+                    <p className="text-sm font-medium text-gray-600 group-hover:text-[var(--primary)]">
+                      {uploadingFile ? uploadingFile.name : "Click to select or drag photo"}
+                    </p>
+                    <p className="text-xs text-gray-400 mt-1">PNG, JPG, GIF up to 10MB</p>
+                  </div>
+                </div>
+              </label>
+            </div>
+
+            {uploadingFile && (
+              <div className="mb-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
+                <p className="text-sm text-blue-700">
+                  <span className="font-semibold">Selected:</span> {uploadingFile.name}
+                </p>
+                <p className="text-xs text-blue-600 mt-1">
+                  Size: {(uploadingFile.size / 1024 / 1024).toFixed(2)} MB
+                </p>
+              </div>
+            )}
+
+            <div className="flex gap-3">
+              <button
+                onClick={() => {
+                  setShowUploadModal(false);
+                  setUploadingFile(null);
+                }}
+                className="flex-1 px-4 py-3 bg-gray-100 rounded-xl font-semibold hover:bg-gray-200 transition-all"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleUploadProfilePhoto}
+                disabled={!uploadingFile || isUploading}
+                className="flex-1 px-4 py-3 bg-gradient-to-r from-[var(--primary)] to-[var(--primary-warm)] text-white rounded-xl font-semibold hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              >
+                {isUploading ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    Uploading...
+                  </>
+                ) : (
+                  <>
+                    <Upload size={16} />
+                    Upload Photo
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <style>{`
         :root {

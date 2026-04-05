@@ -469,6 +469,15 @@ export const createSchool = async (data: FormData) => {
   return response.data;
 };
 
+export const uploadStudentPic = async (id:string, data: FormData) => {
+  const response = await api.post( `/students/upload-profile-photo/${id}`, data, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
+  return response.data;
+};
+
 //get school by id
 export const fetchSchoolById = async (id: string) => {
   const response = await api.get<{

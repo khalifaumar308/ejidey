@@ -241,6 +241,7 @@ const Userdetails = () => {
                             (sum: number, c) => sum + c.results.length,
                             0
                           )}
+                          
                         </p>
                       </div>
                     </>
@@ -395,7 +396,7 @@ const Userdetails = () => {
                           <div className="grid grid-cols-2 gap-2 mb-4">
                             <div className="bg-purple-50 p-3 rounded-lg text-center border border-purple-200">
                               <p className="text-2xl font-bold text-purple-600">
-                                {child.results.length}
+                               ---
                               </p>
                               <p className="text-xs text-purple-700 font-medium">
                                 Report Cards

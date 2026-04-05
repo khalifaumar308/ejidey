@@ -685,7 +685,7 @@ export const useCreateSchoolMutation = () => {
     },
     onError: (error) => {
       const err = error as AxiosError<{ message?: string }>;
-      const message =  
+      const message =
         err.response?.data?.message ||
         err.response?.data ||
         err.message ||
@@ -728,7 +728,7 @@ export const useDeleteAIGenerationMutation = () => {
       const err = error as AxiosError<{ message?: string }>;
       const message =
         err.response?.data?.message ||
-        err.response?.data || 
+        err.response?.data ||
         err.message ||
         "Unknown error";
       toast.error(`AI Generation deletion failed: ${message}`);
@@ -891,7 +891,8 @@ export const useCreateSecondaryTemplateMutation = () => {
       queryClient.invalidateQueries({ queryKey: ["secondary-templates"] });
       toast.success("Template created successfully!");
     },
-    onError: (error) => {      const err = error as AxiosError<{ message?: string }>;
+    onError: (error) => {
+      const err = error as AxiosError<{ message?: string }>;
       const message =
         err.response?.data?.message ||
         err.response?.data ||
@@ -905,7 +906,7 @@ export const useCreateSecondaryTemplateMutation = () => {
 export const useUpdateSecondaryTemplateMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (data: { data: ISecondaryTemplateInput, id:string }) => api.updateSecondaryTemplateById(data.id, data.data),
+    mutationFn: (data: { data: ISecondaryTemplateInput, id: string }) => api.updateSecondaryTemplateById(data.id, data.data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["secondary-templates"] });
       toast.success("Template updated successfully!");
@@ -914,7 +915,7 @@ export const useUpdateSecondaryTemplateMutation = () => {
       const err = error as AxiosError<{ message?: string }>;
       const message =
         err.response?.data?.message ||
-        err.response?.data || 
+        err.response?.data ||
         err.message ||
         "Unknown error";
       toast.error(`Update failed: ${message}`);
@@ -932,7 +933,7 @@ export const useDeleteSecondaryTemplateMutation = () => {
     },
     onError: (error) => {
       const err = error as AxiosError<{ message?: string }>;
-      const message =  
+      const message =
         err.response?.data?.message ||
         err.response?.data ||
         err.message ||
@@ -960,6 +961,26 @@ export const useAddSecondaryResultMutation = (studentId: string) => {
         err.message ||
         "Unknown error";
       toast.error(`Adding result failed: ${message}`);
+    }
+  });
+}
+
+export const useUploadStudentPictureMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: { file: FormData; studentId: string }) => api.uploadStudentPic(data.studentId, data.file,),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["students"] });
+      toast.success("Picture uploaded successfully!");
+    }, 
+    onError: (error) => {
+      const err = error as AxiosError<{ message?: string }>;
+      const message =
+        err.response?.data?.message ||
+        err.response?.data ||
+        err.message ||
+        "Unknown error";
+      toast.error(`Upload failed: ${message}`);
     }
   });
 }
