@@ -1,5 +1,5 @@
 import { useParams } from "react-router-dom";
-import { useFetchSecondaryResultById, useFetchSecondaryTemplateById, useFetchStudentById, useFetchStudentResult } from "../services/queries";
+import { useFetchSecondaryResultById, useFetchSecondaryTemplateById, useFetchStudentById } from "../services/queries";
 import type { ISchool } from "../types/TypeChecks";
 import {
   PDFViewer,

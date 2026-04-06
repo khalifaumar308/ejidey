@@ -109,4 +109,5 @@ export type ISecondaryStudentResultInput = Omit<ISecondaryStudentResult, "_id" |
 // result with populated templateId
 export interface ISecondaryStudentResultPopulated extends Omit<ISecondaryStudentResult, "template"> {
   template: ISecondaryTemplate;
+  createdAt: string;
 }
