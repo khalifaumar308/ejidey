@@ -1,152 +1,48 @@
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { ArrowLeft, Plus, Trash2, Edit2, X, ChevronUp, ChevronDown, Save } from "lucide-react";
 import type { ColumnType, IColumnConfig, ISecondaryTemplateInput } from "../../types/secondaryTemplateTypes";
-import { useFetchSchoolById } from "../../services/queries";
-import { useCreateSecondaryTemplateMutation } from "../../services/mutation";
+import { useFetchSchoolById, useFetchSecondaryTemplateById } from "../../services/queries";
+import { useUpdateSecondaryTemplateMutation } from "../../services/mutation";
+import { useParams } from "react-router-dom";
+
 
 function EditSecondaryTemplate() {
+  const { templateId } = useParams();
   const userSchoolId = JSON.parse(localStorage.getItem("auth") || "{}").school?._id;
   const { data: school, isLoading: isSchoolLoading } = useFetchSchoolById(userSchoolId);
+  const { data: template, isLoading: isTemplateLoading } = useFetchSecondaryTemplateById(templateId || "");
   const [templateName, setTemplateName] = useState("");
   const [term, setTerm] = useState("");
   const [session, setSession] = useState("");
   const [isAddColumnModalOpen, setIsAddColumnModalOpen] = useState(false);
   const [newColumnName, setNewColumnName] = useState("");
-  const [columns, setColumns] = useState<IColumnConfig[]>(() => [
-    {
-      id: "subject",
-      name: "Subject",
-      type: "subject",
-      displayName: "Subject",
-      description: "Subject name getting from clas subjects (Fixed)",
-      width: 200,
-      order: 0,
-      isEditable: false,
-      isCalculated: false,
-      showInPrint: true,
-      sortable: true,
-      metadata: { fixed: true },
-    },
-    {
-      id: "assignment",
-      name: "Assignment",
-      type: "custom",
-      displayName: "Assignment",
-      description: "Student assignment  score",
-      width: 120,
-      order: 1,
-      isEditable: true,
-      isCalculated: false,
-      inputType: "number",
-      min: 0,
-      max: 20,
-      decimalPlaces: 2,
-      showInPrint: true,
-      sortable: true,
-    },
-    {
-      id: "test",
-      name: "Test",
-      type: "custom",
-      displayName: "Test",
-      description: "Student test score",
-      width: 120,
-      order: 2,
-      isEditable: true,
-      isCalculated: false,
-      inputType: "number",
-      min: 0,
-      max: 20,
-      decimalPlaces: 2,
-      showInPrint: true,
-      sortable: true,
-    },
-    {
-      id: "exam",
-      name: "Exam",
-      type: "custom",
-      displayName: "Exam",
-      description: "Student exam score",
-      width: 120,
-      order: 3,
-      isEditable: true,
-      isCalculated: false,
-      inputType: "number",
-      min: 0,
-      max: 60,
-      decimalPlaces: 2,
-      showInPrint: true,
-      sortable: true,
-    },
-    {
-      id: "total",
-      name: "Total",
-      type: "aggregate",
-      displayName: "Total",
-      description: "Total score",
-      width: 120,
-      order: 4,
-      isEditable: false,
-      isCalculated: true,
-      formula: "assignment + test + exam",
-      showInPrint: true,
-      sortable: true,
-    },
-    {
-      id: "percentage",
-      name: "Percentage",
-      type: "percentage",
-      displayName: "Percentage",
-      description: "Percentage score",
-      width: 120,
-      order: 5,
-      isEditable: false,
-      isCalculated: true,
-      formula: "(total / 100) * 100",
-      decimalPlaces: 2,
-      showInPrint: true,
-      sortable: true,
-    },
-    {
-      id: "grade",
-      name: "Grade",
-      type: "grade",
-      displayName: "Grade",
-      description: "Letter grade",
-      width: 100,
-      order: 6,
-      isEditable: false,
-      isCalculated: true,
-      showInPrint: true,
-      sortable: true,
-    },
-  ]);
+  const [columns, setColumns] = useState<IColumnConfig[]>([]);
 
-  const { mutate:createTemplate, isPending } = useCreateSecondaryTemplateMutation();
+  // const { mutate:createTemplate, isPending } = useCreateSecondaryTemplateMutation();
+  const { mutate: updateTemplate, isPending: isUpdatePending } = useUpdateSecondaryTemplateMutation()
 
-  const [behaviouralSkills, setBehaviouralSkills] = useState<{ id: string; name: string; grade: string }[]>([
-    { id: "punctuality", name: "Punctuality", grade: "" },
-    { id: "neatness", name: "Neatness", grade: "" },
-    { id: "politeness", name: "Politeness", grade: "" },
-    { id: "honesty", name: "Honesty", grade: "" },
-  ]);
+  const [behaviouralSkills, setBehaviouralSkills] = useState<{ id: string; name: string; grade: string }[]>([]);
 
-  const [psychomotorSkills, setPsychomotorSkills] = useState<{ id: string; name: string; grade: string }[]>([
-    { id: "handwriting", name: "Handwriting", grade: "" },
-    { id: "drawing", name: "Drawing", grade: "" },
-    { id: "music", name: "Music", grade: "" },
-  ]);
+  const [psychomotorSkills, setPsychomotorSkills] = useState<{ id: string; name: string; grade: string }[]>([]);
 
-  const [gradingSystem, setGradingSystem] = useState<{ id: string; score: string; range: string; GPA: number }[]>([
-    { id: "1", score: "A", range: "90-100", GPA: 4.5 },
-    { id: "2", score: "B", range: "70-89", GPA: 3.5 },
-    { id: "3", score: "C", range: "60-69", GPA: 3.0 },
-    { id: "4", score: "D", range: "50-59", GPA: 2.0 },
-    { id: "5", score: "F", range: "0-49", GPA: 1.0 },
-  ]);
+  const [gradingSystem, setGradingSystem] = useState<{ id: string; score: string; range: string; GPA: number }[]>([]);
 
   const [editingColumn, setEditingColumn] = useState<IColumnConfig | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => {
+    if (template) {
+      setTemplateName(template.name);
+      setTerm(template.term);
+      setSession(template.session);
+      setColumns(template.columns);
+      setBehaviouralSkills(template.behaviouralSkills);
+      setPsychomotorSkills(template.psychomotorSkills);
+      setGradingSystem(template.gradingSystem);
+    }
+  }, [template]);
+
 
   // Get fixed column IDs
   const fixedColumnIds = new Set(
@@ -294,7 +190,10 @@ function EditSecondaryTemplate() {
       gradingSystem,
     };
     console.log("Saving template:", payload);
-    createTemplate(payload);
+    updateTemplate({
+      id: templateId!,
+      data: payload,
+    });
     // Add your API call here
   };
 
@@ -343,7 +242,7 @@ function EditSecondaryTemplate() {
     ));
   };
 
-  return isSchoolLoading?(
+  return (isSchoolLoading || isTemplateLoading || !template)?(
     <div>
       <p className="text-center text-(--text-gray) mt-10">Loading school data...</p>
     </div>
@@ -765,12 +664,12 @@ function EditSecondaryTemplate() {
       </div>
       <div className="flex justify-end mt-6">
         <button
-          disabled={!templateName || columns.length === 0 || !term || !session || isPending}
+          disabled={!templateName || columns.length === 0 || !term || !session || isUpdatePending}
           onClick={handleSaveTemplate}
           className="flex items-center gap-2 px-6 py-3 bg-linear-to-r from-(--primary) to-(--primary-warm) text-white rounded-xl font-semibold hover:shadow-lg hover:scale-105 active:scale-95 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 focus:ring-2 focus:ring-(--primary)/20 focus:outline-none"
         >
           <Save size={20} />
-          {isPending ? "Saving..." : "Save Template"}
+          {isUpdatePending ? "Saving..." : "Save Template"}
         </button>
       </div>
 

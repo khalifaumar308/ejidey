@@ -28,9 +28,10 @@ import PrimaryTemplate from "./pages/Template/primaryTemplate";
 import EditPrimaryTemplate from "./pages/Template/edit TemplatePrimary";
 import SuperAdminDashboard from "./pages/superAdminDashboard";
 import AIGenerationPage from "./pages/AIGeneration";
-import SecondaryTemplate from "./pages/Template/EditSecondaryTemplate";
+import SecondaryTemplate from "./pages/Template/CreateSecondaryTemplate";
 import SessionManagement from "./pages/SessionManagement";
 import ViewSecondaryResult from "./pages/ViewSecondaryResult";
+import EditSecondaryTemplate from "./pages/Template/EditSecondaryTemplate";
 function App() {
   return (
     <main>
@@ -108,6 +109,7 @@ function App() {
               element={<CreateResults />}
             />
             <Route path="Students/:id/:classId/create-secondary-result" element={<CreateSecondaryResults />} />
+            <Route path="secondary-template-edit/:templateId" element={<EditSecondaryTemplate />} />
           </Route>
         </Route>
       </Routes>

@@ -495,7 +495,7 @@ const TemplatePage = () => {
                   <div className="flex gap-2 pt-3 border-t border-gray-100 mt-auto  ">
                     <button
                       onClick={() =>
-                        navigate(`editSecondaryTemplate/${template._id}`)
+                        navigate(`secondary-template-edit/${template._id}`)
                       }
                       className="cursor-pointer flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-green-50 text-green-600 rounded-lg hover:bg-green-100 transition-colors font-medium text-sm"
                     >
