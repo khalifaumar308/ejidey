@@ -222,6 +222,14 @@ export const createStudent = async (data: StudentPayload) => {
   const response = await api.post("/students/", data);
   return response.data;
 };
+
+export const updateStudentById = async (
+  id: string,
+  data: Partial<StudentPayload>
+) => {
+  const response = await api.patch(`/students/${id}`, data);
+  return response.data;
+}
 export const fetchStudentsById = async (id: string) => {
   const response = await api.get(`/students/${id}`);
   return response.data;

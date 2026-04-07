@@ -903,6 +903,27 @@ export const useCreateSecondaryTemplateMutation = () => {
   });
 };
 
+//update student
+export const useUpdateStudentMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: { id: string; data: Partial<StudentPayload> }) => api.updateStudentById(data.id, data.data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["students"] });
+      toast.success("Student updated successfully!");
+    },
+    onError: (error) => {
+      const err = error as AxiosError<{ message?: string }>;
+      const message =
+        err.response?.data?.message ||
+        err.response?.data ||
+        err.message ||
+        "Unknown error";
+      toast.error(`Update failed: ${message}`);
+    },
+  });
+};
+
 export const useUpdateSecondaryTemplateMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
