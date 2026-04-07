@@ -497,7 +497,7 @@ const ResultDetails = () => {
         <Document>
           <Page size="A4" style={styles.page}>
             {/* School Header */}
-            <View style={styles.schoolHeader}>
+            {/* <View style={styles.schoolHeader}>
               <View style={styles.schoolHeaderContent}>
                 {schoolInfoRes.logoUrl && (
                   <Image src={schoolInfoRes.logoUrl} style={styles.schoolLogo} />
@@ -507,7 +507,90 @@ const ResultDetails = () => {
                   <Text style={styles.schoolAddress}>{schoolInfoRes.address}</Text>
                 </View>
               </View>
-            </View>
+            </View> */}
+            <View
+          style={{
+            flexDirection: "row",
+            gap: "8px",
+            justifyContent: "space-between",
+            // alignItems: "flex-start",
+            borderBottom: "1px solid #000000",
+            paddingBottom: "8px",
+            marginBottom: "8px",
+            ...styles.schoolTextContainer
+          }}
+        >
+          <View style={{ width: "100px", height: "100px" }}>
+            <Image
+              style={{
+                width: "100%",
+                height: "100%",
+                objectFit: "contain",
+              }}
+              src={schoolInfoRes.logoUrl}
+            />
+          </View>
+          <View
+            style={{
+              flexGrow: 1,
+              textAlign: "center",
+              paddingTop: "10px",
+            }}
+          >
+            <Text
+              style={{
+                // fontSize: "14px",
+                fontWeight: "bold",
+                textTransform: "uppercase",
+                ...styles.schoolName
+              }}
+            >
+              {schoolInfoRes.name}
+            </Text>
+            <Text style={{ fontSize: "10px", marginTop: "2px" }}>
+              {schoolInfoRes.address}
+            </Text>
+            {/* <Text
+                    style={{
+                      fontSize: "12px",
+                      marginTop: "8px",
+                      fontWeight: "bold",
+                    }}
+                  >
+                    STUDENT'S REPORT CARD
+                  </Text> */}
+            {/* <Text style={{ fontSize: "10px", marginTop: "2px" }}>
+                    <Text style={{ fontWeight: "bold" }}>SESSION:</Text>{" "}
+                    {currentSession} |{" "}
+                    <Text style={{ fontWeight: "bold" }}>TERM:</Text>{" "}
+                    {currentTerm}
+                  </Text> */}
+          </View>
+          <View
+            style={{
+              width: "90px",
+              height: "100px",
+              border: "1px solid gray",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            {student?.profilePhoto ? (
+              <Image
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "contain",
+                }}
+                src={student.profilePhoto}
+              />
+            ) : (
+              <Text style={{ fontSize: "8px", color: "gray" }}>
+                Passport
+              </Text>
+            )}
+          </View>
+        </View>
 
             {/* Title */}
             <View style={styles.titleSection}>
