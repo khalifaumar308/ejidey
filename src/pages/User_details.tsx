@@ -20,7 +20,7 @@ import {
   Check,
 } from "lucide-react";
 import { useFetchUserById, useFetchStudents } from "../services/queries";
-import { useAssignStudentToParentMutation } from "../services/mutation";
+import { useAssignStudentToParentMutation, useRemoveStudentFromParentMutation } from "../services/mutation";
 import DeleteUserModal from "../ui/deleteUserModal";
 
 const Userdetails = () => {
@@ -30,6 +30,9 @@ const Userdetails = () => {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showAssignModal, setShowAssignModal] = useState(false);
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
+  const [showRemoveModal, setShowRemoveModal] = useState(false);
+  const [studentToRemove, setStudentToRemove] = useState<{ id: string; name: string } | null>(null);
+  const removeMutation = useRemoveStudentFromParentMutation(id || "")
   
   const { data: userdatafromQuery, isLoading } = useFetchUserById(id as string);
   const { data: studentsData } = useFetchStudents();
@@ -92,6 +95,28 @@ const Userdetails = () => {
       // await userdatafromQuery.refetch?.();
     } catch (error) {
       console.error("Error assigning student:", error);
+    }
+  };
+
+  const handleRemoveStudentClick = (studentId: string, studentName: string) => {
+    setStudentToRemove({ id: studentId, name: studentName });
+    setShowRemoveModal(true);
+  };
+
+  const handleConfirmRemoveStudent = async () => {
+    if (!studentToRemove) return;
+
+    try {
+      await removeMutation.mutateAsync({
+        parentId: userData._id,
+        studentId: studentToRemove.id,
+      });
+
+      // Reset modal state
+      setShowRemoveModal(false);
+      setStudentToRemove(null);
+    } catch (error) {
+      console.error("Error removing student:", error);
     }
   };
 
@@ -438,6 +463,14 @@ const Userdetails = () => {
                                 <FileText size={16} />
                               </button>
                             )}
+                            <button
+                              onClick={() => handleRemoveStudentClick(child._id, child.name)}
+                              disabled={removeMutation.isPending}
+                              className="flex items-center justify-center gap-2 px-3 py-2.5 text-sm font-semibold bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                              title="Remove student from parent"
+                            >
+                              <Trash2 size={16} />
+                            </button>
                           </div>
                         </div>
                       </div>
@@ -693,6 +726,70 @@ const Userdetails = () => {
                   <>
                     <Check size={18} />
                     Assign
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Remove Student Confirmation Modal */}
+      {showRemoveModal && studentToRemove && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6">
+            {/* Icon */}
+            <div className="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4">
+              <Trash2 size={32} className="text-red-600" />
+            </div>
+
+            {/* Content */}
+            <div className="text-center mb-6">
+              <h3 className="text-xl font-bold text-[var(--text-dark)] mb-2">
+                Remove Student
+              </h3>
+              <p className="text-[var(--text-gray)]">
+                Are you sure you want to remove{" "}
+                <span className="font-semibold text-[var(--text-dark)]">
+                  {studentToRemove.name}
+                </span>{" "}
+                from your children? This action cannot be undone.
+              </p>
+            </div>
+
+            {/* Alert Box */}
+            <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+              <p className="text-sm text-red-700">
+                The student will be unassigned from your account, but their record will remain in the system.
+              </p>
+            </div>
+
+            {/* Actions */}
+            <div className="flex gap-3">
+              <button
+                onClick={() => {
+                  setShowRemoveModal(false);
+                  setStudentToRemove(null);
+                }}
+                disabled={removeMutation.isPending}
+                className="flex-1 px-4 py-3 border-2 border-gray-200 rounded-xl text-[var(--text-dark)] font-semibold hover:bg-[var(--bg-light)] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleConfirmRemoveStudent}
+                disabled={removeMutation.isPending}
+                className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-red-600 text-white rounded-xl font-semibold hover:bg-red-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {removeMutation.isPending ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    Removing...
+                  </>
+                ) : (
+                  <>
+                    <Trash2 size={18} />
+                    Remove
                   </>
                 )}
               </button>

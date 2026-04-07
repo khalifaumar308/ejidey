@@ -993,7 +993,7 @@ export const useUploadStudentPictureMutation = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["students"] });
       toast.success("Picture uploaded successfully!");
-    }, 
+    },
     onError: (error) => {
       const err = error as AxiosError<{ message?: string }>;
       const message =
@@ -1005,3 +1005,23 @@ export const useUploadStudentPictureMutation = () => {
     }
   });
 }
+
+export const useRemoveStudentFromParentMutation = (parentId: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: { parentId: string; studentId: string }) => api.removeStudentFromParent(data.parentId, data.studentId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["users", parentId] });
+      toast.success("Student removed from parent successfully!");
+    },
+    onError: (error) => {
+      const err = error as AxiosError<{ message?: string }>;
+      const message =
+        err.response?.data?.message ||
+        err.response?.data ||
+        err.message ||
+        "Unknown error";
+      toast.error(`Removal failed: ${message}`);
+    }
+  })
+};

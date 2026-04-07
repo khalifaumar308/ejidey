@@ -126,6 +126,11 @@ export const assignStudentToParent = async (parentId: string, studentId: string)
   return response.data;
 }
 
+export const removeStudentFromParent = async (parentId: string, studentId: string) => {
+  const response = await api.patch(`/students/${studentId}/remove-from-parent`, { parentId });
+  return response.data;
+}
+
 // ====================== Subject Endpoints ======================
 export const fetchSubjects = async (teacherId?: string) => {
   const response = await api.get("/subjects/", { params: { teacherId } });
