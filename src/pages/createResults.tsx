@@ -208,6 +208,7 @@ const CreateResults = () => {
             })),
           };
         }),
+        attendance: formData.attendance || {},
         comments: comments,
       };
     }
@@ -736,54 +737,6 @@ const CreateResults = () => {
                 </div>
               </div>
 
-              {/* ATTENDANCE */}
-              <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-                <h2 className="text-xl font-bold mb-6 text-[var(--text-dark)] flex items-center gap-2">
-                  <Calendar size={24} className="text-[var(--primary)]" />
-                  Attendance Record
-                </h2>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {["schoolOpen", "present", "absent"].map((field) => {
-                    const value =
-                      formData.attendance?.[
-                        field as "schoolOpen" | "present" | "absent"
-                      ] || "";
-
-                    const update = (val: string) => {
-                      setFormData((prev) => ({
-                        ...prev,
-                        attendance: {
-                          ...prev.attendance,
-                          [field]: val,
-                        },
-                      }));
-                    };
-
-                    const labels = {
-                      schoolOpen: "School Days Open",
-                      present: "Days Present",
-                      absent: "Days Absent",
-                    };
-
-                    return (
-                      <div key={field}>
-                        <label className="text-sm font-semibold text-[var(--text-dark)] mb-2 block">
-                          {labels[field as keyof typeof labels]}
-                        </label>
-                        <input
-                          type="number"
-                          value={value}
-                          onChange={(e) => update(e.target.value)}
-                          placeholder="0"
-                          className="w-full border border-gray-200 px-4 py-3 rounded-xl outline-none focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary)]/20 transition-all"
-                        />
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
               {/* COMMENTS */}
               <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
                 <h2 className="text-xl font-bold mb-6 text-[var(--text-dark)] flex items-center gap-2">
@@ -862,6 +815,54 @@ const CreateResults = () => {
               </div>
             </div>
           )}
+
+          {/* ATTENDANCE - Available for all templates */}
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+            <h2 className="text-xl font-bold mb-6 text-[var(--text-dark)] flex items-center gap-2">
+              <Calendar size={24} className="text-[var(--primary)]" />
+              Attendance Record
+            </h2>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {["schoolOpen", "present", "absent"].map((field) => {
+                const value =
+                  formData.attendance?.[
+                    field as "schoolOpen" | "present" | "absent"
+                  ] || "";
+
+                const update = (val: string) => {
+                  setFormData((prev) => ({
+                    ...prev,
+                    attendance: {
+                      ...prev.attendance,
+                      [field]: val,
+                    },
+                  }));
+                };
+
+                const labels = {
+                  schoolOpen: "School Days Open",
+                  present: "Days Present",
+                  absent: "Days Absent",
+                };
+
+                return (
+                  <div key={field}>
+                    <label className="text-sm font-semibold text-[var(--text-dark)] mb-2 block">
+                      {labels[field as keyof typeof labels]}
+                    </label>
+                    <input
+                      type="number"
+                      value={value}
+                      onChange={(e) => update(e.target.value)}
+                      placeholder="0"
+                      className="w-full border border-gray-200 px-4 py-3 rounded-xl outline-none focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary)]/20 transition-all"
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          </div>
 
           {/* Action Buttons */}
           <div className="flex gap-4 pb-6">
