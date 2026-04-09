@@ -12,7 +12,6 @@ import {
   Eye,
   Trash2,
   MessageSquare,
-  Send,
   Plus,
   Download,
   Clock,
@@ -644,10 +643,18 @@ const StudentDetails = () => {
                             <Eye size={16} />
                             View Report
                           </button>
-                          <button className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-green-50 text-green-600 rounded-lg hover:bg-green-100 transition-all font-medium text-sm">
+                          {/* edit-results/:resultId/:studentId */}
+                          {/* <button className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-green-50 text-green-600 rounded-lg hover:bg-green-100 transition-all font-medium text-sm">
                             <Send size={16} />
                             Send to Parent
-                          </button>
+                          </button> */}
+                          <a
+                              href={` edit-results/${result.resultId._id}/${studentData?._id}`}
+                              className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-green-50 text-green-600 rounded-lg hover:bg-green-100 transition-all font-medium text-sm"
+                            >
+                              <Edit size={16} />
+                              Edit Result
+                            </a>
                           <button className="flex items-center justify-center gap-2 px-3 py-2 bg-purple-50 text-purple-600 rounded-lg hover:bg-purple-100 transition-all font-medium text-sm">
                             <Download size={16} />
                           </button>

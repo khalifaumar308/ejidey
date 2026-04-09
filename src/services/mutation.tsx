@@ -596,6 +596,27 @@ export const useAddStudentResultMutation = (studentId: string) => {
   });
 };
 
+export const useUpdateStudentResultMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: { id: string; data: IResultPayload }) =>
+      api.updateStudentResult(data.id, data.data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["students"] });
+      toast.success("Result updated successfully!");
+    },
+    onError: (error) => {
+      const err = error as AxiosError<{ message?: string }>;
+      const message =
+        err.response?.data?.message ||
+        err.response?.data ||
+        err.message ||
+        "Unknown error";
+      toast.error(`Update failed: ${message}`);
+    },
+  });
+};
+
 export const useBulkAddStudentMutation = () => {
   const queryClient = useQueryClient();
 

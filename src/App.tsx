@@ -33,6 +33,7 @@ import SessionManagement from "./pages/SessionManagement";
 import ViewSecondaryResult from "./pages/ViewSecondaryResult";
 import EditSecondaryTemplate from "./pages/Template/EditSecondaryTemplate";
 import EditSecondaryResult from "./pages/EditSecondaryResult";
+import EditResults from "./pages/EditResults";
 function App() {
   return (
     <main>
@@ -111,6 +112,7 @@ function App() {
             />
             <Route path="Students/:id/:classId/create-secondary-result" element={<CreateSecondaryResults />} />
             <Route path="edit-secondary-result/:id" element={<EditSecondaryResult />} />
+            <Route path="Students/edit-results/:resultId/:studentId" element={<EditResults />} />
             <Route path="secondary-template-edit/:templateId" element={<EditSecondaryTemplate />} />
           </Route>
         </Route>
