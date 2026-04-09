@@ -104,16 +104,18 @@ const SideBar = ({ open, setOpen }: SideBarProps) => {
       {/* Mobile Overlay */}
       {open && (
         <div
-          className="bg-black/40 lg:hidden z-40 transition-opacity duration-300"
+          className="fixed inset-0 bg-black/40 lg:hidden z-40 transition-opacity duration-300"
           onClick={() => setOpen(false)}
-        ></div>
+        />
       )}
 
       {/* Sidebar */}
       <aside
         className={`
-          h-full bg-(--white) shadow-2xl border-r border-gray-100
-          transition-transform duration-300 ease-in-out z-50 w-64
+          absolute lg:relative
+          left-0 top-0 h-screen
+          w-64 bg-(--white) shadow-2xl border-r border-gray-100
+          transition-transform duration-300 ease-in-out z-50
           flex flex-col
           ${open ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
         `}
