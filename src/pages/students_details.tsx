@@ -715,14 +715,24 @@ const StudentDetails = () => {
                             <Eye size={16} />
                             View Report
                           </a>
+                          {/* Edit Result button only for non-parents */}
                           {user.role !== "Parent" && (
+                            <a
+                              href={`/edit-secondary-result/${rst._id}`}
+                              className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-green-50 text-green-600 rounded-lg hover:bg-green-100 transition-all font-medium text-sm"
+                            >
+                              <Edit size={16} />
+                              Edit Result
+                            </a>
+                          )}
+                          {/* {user.role !== "Parent" && (
                             <>
                               <button className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-green-50 text-green-600 rounded-lg hover:bg-green-100 transition-all font-medium text-sm">
                                 <Send size={16} />
                                 Send to Parent
                               </button>
                             </>
-                          )}
+                          )} */}
                           <button className="flex items-center justify-center gap-2 px-3 py-2 bg-purple-50 text-purple-600 rounded-lg hover:bg-purple-100 transition-all font-medium text-sm">
                             <Download size={16} />
                           </button>

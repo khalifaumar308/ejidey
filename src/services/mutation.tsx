@@ -986,6 +986,27 @@ export const useAddSecondaryResultMutation = (studentId: string) => {
   });
 }
 
+export const useUpdateSecondaryResultMutation = () => {
+  // const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: { id: string; data: ISecondaryStudentResultInput }) => api.updateSecondaryResult(data.id, data.data),
+    onSuccess: () => {
+      // queryClient.invalidateQueries({ queryKey: ["students", studentId] });
+      toast.success("Result updated successfully!");
+    },
+    onError: (error) => {
+      const err = error as AxiosError<{ message?: string }>;
+      const message =
+        err.response?.data?.message ||
+        err.response?.data ||
+        err.message ||
+        "Unknown error";
+      toast.error(`Update failed: ${message}`);
+    }
+  });
+};
+
+
 export const useUploadStudentPictureMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
