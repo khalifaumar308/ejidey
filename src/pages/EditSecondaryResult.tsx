@@ -71,7 +71,7 @@ function EditSecondaryResult(){
   const {
     data: classSubjectsData,
     isLoading: classSubjectsLoading,
-  } = useFetchClassSubjects((existingResult?.classId as any as { _id: string })._id || "");
+  } = useFetchClassSubjects((existingResult?.classId as any as { _id: string })?._id || "");
   const classSubjects = classSubjectsData?.data;
 
   // Fetch all secondary results for the class (needed for calculations)
