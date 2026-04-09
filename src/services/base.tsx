@@ -375,6 +375,17 @@ export const addStudentResult = async (
   return response.data;
 };
 
+export const updateStudentResult = async (
+  resultId: string,
+  data: IResultPayload
+) => {
+  const response = await api.patch<AddResultResponse>(
+    `/students/results/${resultId}`,
+    data
+  );
+  return response.data;
+};
+
 export const fetchStudentResult = async (
   studentId: string,
   resultsId: string
