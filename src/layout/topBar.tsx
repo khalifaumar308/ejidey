@@ -33,7 +33,7 @@ interface TopBarProps {
   sidebarOpen?: boolean;
 }
 
-const TopBar = ({ toggleSidebar, sidebarOpen }: TopBarProps = {}) => {
+const TopBar = ({ toggleSidebar }: TopBarProps = {}) => {
   const Rawuser = localStorage.getItem("auth")
     ? JSON.parse(localStorage.getItem("auth") || "")
     : null;
