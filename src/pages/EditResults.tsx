@@ -122,8 +122,8 @@ const EditResults = (): JSX.Element => {
   const studentData = studentQuery?.data;
 
   // Fetch template data
-  const { data: templateQuery, isLoading: templateLoading } =
-    useFetchTemplateById((existingResult?.template as any)._id || "");
+  const { data: templateQuery, isLoading: templateLoading, refetch } =
+    useFetchTemplateById((existingResult?.template as any)?._id || "");
   const templateData: ITemplateItem = templateQuery?.data;
 
   console.log("Fetched data:", { existingResult, templateData });
@@ -131,6 +131,11 @@ const EditResults = (): JSX.Element => {
   const { mutate: updateResult, isPending } =
     useUpdateStudentResultMutation();
 
+    useEffect(() => {
+      if (existingResult) {
+        refetch();
+      }
+    }, [existingResult, refetch]);
   // State for form data
   const [formData, setFormData] = useState<UnifiedFormData>({});
   const [comments, setComments] = useState<Record<string, string>>({});
@@ -263,12 +268,12 @@ const EditResults = (): JSX.Element => {
     : templateData.subjectCategories;
 
   const normalizedGradingScale: Record<string, string> = {};
-  templateData.structure.gradingSystem.forEach(
+  templateData?.structure?.gradingSystem.forEach(
     (g: { score: string; range: string }) =>
       (normalizedGradingScale[g.score] = g.range)
   );
   const gradingScale =
-    templateData.gradingScale || normalizedGradingScale || {};
+    templateData?.gradingScale || normalizedGradingScale || {};
   const hasGradingScale = Object.keys(gradingScale).length > 0;
 
   const isPrimary =
@@ -390,7 +395,7 @@ const EditResults = (): JSX.Element => {
    * Calculate progress percentage
    */
   const getProgress = (): number => {
-    const totalItems = categories.reduce(
+    const totalItems = categories?.reduce(
       (sum: number, cat) =>
         sum +
         (hasSkills
