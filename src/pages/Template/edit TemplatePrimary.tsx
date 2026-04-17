@@ -54,14 +54,14 @@ const EditPrimaryTemplate = () => {
   // Load mock data on mount
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
-    setTemplateName(mockTemplateData.templateName);
-    setTermInfo(mockTemplateData.termInfo);
-    setSubjects(mockTemplateData.structure.subjects);
-    setBehaviouralSkills(mockTemplateData.structure.behaviouralSkills);
-    setPsychomotorSkills(mockTemplateData.structure.psychomotorSkills);
-    setGradingSystem(mockTemplateData.structure.gradingSystem);
-    setAttendance(mockTemplateData.structure.attendance);
-    setComments(mockTemplateData.structure.comments);
+    setTemplateName(mockTemplateData?.templateName);
+    setTermInfo(mockTemplateData?.termInfo);
+    setSubjects(mockTemplateData?.structure?.subjects);
+    setBehaviouralSkills(mockTemplateData?.structure?.behaviouralSkills);
+    setPsychomotorSkills(mockTemplateData?.structure?.psychomotorSkills);
+    setGradingSystem(mockTemplateData?.structure?.gradingSystem);
+    setAttendance(mockTemplateData?.structure?.attendance);
+    setComments(mockTemplateData?.structure?.comments);
   }, [mockTemplateData]);
 
   // ==================== SUBJECT HANDLERS ====================
@@ -252,7 +252,7 @@ const EditPrimaryTemplate = () => {
               </label>
               <input
                 type="text"
-                value={termInfo.term}
+                value={termInfo?.term || ""}
                 onChange={(e) =>
                   setTermInfo({ ...termInfo, term: e.target.value })
                 }
@@ -266,7 +266,7 @@ const EditPrimaryTemplate = () => {
               </label>
               <input
                 type="text"
-                value={termInfo.session}
+                value={termInfo?.session ||""}
                 onChange={(e) =>
                   setTermInfo({ ...termInfo, session: e.target.value })
                 }
@@ -284,7 +284,7 @@ const EditPrimaryTemplate = () => {
               <BookOpen size={20} className="text-orange-400" />
               Subjects & Scores
               <span className="text-sm font-normal text-gray-500">
-                ({subjects.length})
+                ({subjects?.length})
               </span>
             </h2>
             <button
@@ -311,7 +311,7 @@ const EditPrimaryTemplate = () => {
                 </tr>
               </thead>
               <tbody>
-                {subjects.length === 0 ? (
+                {subjects?.length === 0 ? (
                   <tr>
                     <td colSpan={8} className="p-8 text-center text-gray-500">
                       <BookOpen size={48} className="mx-auto mb-3 opacity-30" />
@@ -319,7 +319,7 @@ const EditPrimaryTemplate = () => {
                     </td>
                   </tr>
                 ) : (
-                  subjects.map((s, i) => (
+                  subjects?.map((s, i) => (
                     <tr
                       key={s.id}
                       className={`border-b hover:bg-gray-50 ${
@@ -382,7 +382,7 @@ const EditPrimaryTemplate = () => {
               <Target size={20} className="text-orange-400" />
               Behavioural Skills
               <span className="text-sm font-normal text-gray-500">
-                ({behaviouralSkills.length})
+                ({behaviouralSkills?.length})
               </span>
             </h2>
             <button
@@ -394,14 +394,14 @@ const EditPrimaryTemplate = () => {
             </button>
           </div>
 
-          {behaviouralSkills.length === 0 ? (
+          {behaviouralSkills?.length === 0 ? (
             <div className="text-center py-8 text-gray-500">
               <Target size={48} className="mx-auto mb-3 opacity-30" />
               <p>No behavioral skills added.</p>
             </div>
           ) : (
             <div className="grid md:grid-cols-2 gap-3">
-              {behaviouralSkills.map((skill) => (
+              {behaviouralSkills?.map((skill) => (
                 <div
                   key={skill.id}
                   className="flex items-center gap-3 border p-4 rounded-xl bg-gray-50"
@@ -446,7 +446,7 @@ const EditPrimaryTemplate = () => {
               <Palette size={20} className="text-orange-400" />
               Psychomotor Skills
               <span className="text-sm font-normal text-gray-500">
-                ({psychomotorSkills.length})
+                ({psychomotorSkills?.length})
               </span>
             </h2>
             <button
@@ -458,14 +458,14 @@ const EditPrimaryTemplate = () => {
             </button>
           </div>
 
-          {psychomotorSkills.length === 0 ? (
+          {psychomotorSkills?.length === 0 ? (
             <div className="text-center py-8 text-gray-500">
               <Palette size={48} className="mx-auto mb-3 opacity-30" />
               <p>No psychomotor skills added.</p>
             </div>
           ) : (
             <div className="grid md:grid-cols-2 gap-3">
-              {psychomotorSkills.map((skill) => (
+              {psychomotorSkills?.map((skill) => (
                 <div
                   key={skill.id}
                   className="flex items-center gap-3 border p-4 rounded-xl bg-gray-50"
@@ -510,7 +510,7 @@ const EditPrimaryTemplate = () => {
               <Award size={20} className="text-orange-400" />
               Grading System
               <span className="text-sm font-normal text-gray-500">
-                ({gradingSystem.length})
+                ({gradingSystem?.length})
               </span>
             </h2>
             <button
@@ -522,14 +522,14 @@ const EditPrimaryTemplate = () => {
             </button>
           </div>
 
-          {gradingSystem.length === 0 ? (
+          {gradingSystem?.length === 0 ? (
             <div className="text-center py-8 text-gray-500">
               <Award size={48} className="mx-auto mb-3 opacity-30" />
               <p>No grading scale defined.</p>
             </div>
           ) : (
             <div className="space-y-3">
-              {gradingSystem.map((grade) => (
+              {gradingSystem?.map((grade) => (
                 <div
                   key={grade.id}
                   className="flex items-center gap-3 border p-3 rounded-xl bg-gray-50"
@@ -595,7 +595,7 @@ const EditPrimaryTemplate = () => {
                 </label>
                 <input
                   type="number"
-                  value={attendance[key as keyof typeof attendance]}
+                  value={attendance?.[key as keyof typeof attendance]}
                   onChange={(e) =>
                     setAttendance({ ...attendance, [key]: e.target.value })
                   }
@@ -619,7 +619,7 @@ const EditPrimaryTemplate = () => {
                 Teacher's Comment
               </label>
               <textarea
-                value={comments.teacher}
+                value={comments?.teacher}
                 onChange={(e) =>
                   setComments({ ...comments, teacher: e.target.value })
                 }
@@ -633,7 +633,7 @@ const EditPrimaryTemplate = () => {
                 Head Teacher's Comment
               </label>
               <textarea
-                value={comments.headTeacher}
+                value={comments?.headTeacher}
                 onChange={(e) =>
                   setComments({ ...comments, headTeacher: e.target.value })
                 }
