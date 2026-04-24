@@ -490,7 +490,7 @@ const ResultDetails = () => {
   });
 
   const primaryTotals = isPrimary ? calculatePrimaryTotals() : null;
-  console.log("Parsed Result Data:", parsedData);
+  console.log("Parsed Result Data subjects:", subjects);
   return (
     <div className="w-full h-[90vh] overflow-y-auto">
       <button

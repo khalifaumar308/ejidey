@@ -173,6 +173,7 @@ const EditResults = ()=> {
 
           setFormData({
             dynamic: dynamicData,
+            attendance: parsedData.attendance || {},
           });
           setComments(parsedData.comments || {});
         }
@@ -365,6 +366,7 @@ const EditResults = ()=> {
             })),
           };
         }),
+        attendance: formData.attendance || {},
         comments: comments,
       };
     }
@@ -894,52 +896,6 @@ const EditResults = ()=> {
                 </div>
               </div>
 
-              {/* ATTENDANCE */}
-              <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-                <h2 className="text-xl font-bold mb-6 text-[var(--text-dark)] flex items-center gap-2">
-                  <Calendar size={24} className="text-[var(--primary)]" />
-                  Attendance Record
-                </h2>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {(
-                    [
-                      { key: "schoolOpen", label: "School Days Open" },
-                      { key: "present", label: "Days Present" },
-                      { key: "absent", label: "Days Absent" },
-                    ] as const
-                  ).map(({ key, label }) => {
-                    const value =
-                      formData.attendance?.[key] || "";
-
-                    const update = (val: string): void => {
-                      setFormData((prev) => ({
-                        ...prev,
-                        attendance: {
-                          ...prev.attendance,
-                          [key]: val,
-                        },
-                      }));
-                    };
-
-                    return (
-                      <div key={key}>
-                        <label className="text-sm font-semibold text-[var(--text-dark)] mb-2 block">
-                          {label}
-                        </label>
-                        <input
-                          type="number"
-                          value={value}
-                          onChange={(e) => update(e.target.value)}
-                          placeholder="0"
-                          className="w-full border border-gray-200 px-4 py-3 rounded-xl outline-none focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary)]/20 transition-all"
-                        />
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
               {/* COMMENTS */}
               <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
                 <h2 className="text-xl font-bold mb-6 text-[var(--text-dark)] flex items-center gap-2">
@@ -985,6 +941,54 @@ const EditResults = ()=> {
               </div>
             </div>
           )}
+
+          {/* ATTENDANCE - Available for all templates */}
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+            <h2 className="text-xl font-bold mb-6 text-[var(--text-dark)] flex items-center gap-2">
+              <Calendar size={24} className="text-[var(--primary)]" />
+              Attendance Record
+            </h2>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {(
+                [
+                  { key: "schoolOpen", label: "School Days Open" },
+                  { key: "present", label: "Days Present" },
+                  { key: "absent", label: "Days Absent" },
+                ] as const
+              ).map(({ key, label }) => {
+                const value =
+                  formData.attendance?.[
+                    key as "schoolOpen" | "present" | "absent"
+                  ] || "";
+
+                const update = (val: string): void => {
+                  setFormData((prev) => ({
+                    ...prev,
+                    attendance: {
+                      ...prev.attendance,
+                      [key]: val,
+                    },
+                  }));
+                };
+
+                return (
+                  <div key={key}>
+                    <label className="text-sm font-semibold text-[var(--text-dark)] mb-2 block">
+                      {label}
+                    </label>
+                    <input
+                      type="number"
+                      value={value}
+                      onChange={(e) => update(e.target.value)}
+                      placeholder="0"
+                      className="w-full border border-gray-200 px-4 py-3 rounded-xl outline-none focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary)]/20 transition-all"
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          </div>
 
           {/* Dynamic Comments Section */}
           {Object.keys(templateData.comments || {}).length > 0 && (
