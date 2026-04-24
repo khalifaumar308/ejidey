@@ -95,13 +95,13 @@ interface ParsedResultData {
   }>;
 }
 
-const EditResults = ()=> {
+const EditResults = () => {
   const { resultId, studentId } = useParams<{
     resultId: string;
     studentId: string;
   }>();
   const navigate = useNavigate();
-  console.log("Editing result:", { resultId, studentId });
+  // console.log("Editing result:", { resultId, studentId });
 
   // Fetch existing result
   const {
@@ -124,16 +124,16 @@ const EditResults = ()=> {
     useFetchTemplateById((existingResult?.template as any)?._id || "");
   const templateData: ITemplateItem = templateQuery?.data;
 
-  console.log("Fetched data:", { existingResult, templateData });
+  // console.log("Fetched data:", { existingResult, templateData });
   // Mutation for updating result
   const { mutate: updateResult, isPending } =
     useUpdateStudentResultMutation();
 
-    useEffect(() => {
-      if (existingResult) {
-        refetch();
-      }
-    }, [existingResult, refetch]);
+  useEffect(() => {
+    if (existingResult) {
+      refetch();
+    }
+  }, [existingResult, refetch]);
   // State for form data
   const [formData, setFormData] = useState<UnifiedFormData>({});
   const [comments, setComments] = useState<Record<string, string>>({});
@@ -147,14 +147,26 @@ const EditResults = ()=> {
         const parsedData: ParsedResultData = JSON.parse(
           existingResult.data
         );
+        // console.log(parsedData.subjects, "Parsed Data Subjectsss")
 
         const isPrimaryTemplate =
           !!templateData.structure?.subjects &&
           templateData.templateType === "Primary";
 
         if (isPrimaryTemplate && parsedData.subjects) {
+          const nSubjects: Record<string, SubjectScore> = {}
+          const templeteSubjects = templateData.structure.subjects;
+          Object.entries(parsedData.subjects || {}).forEach(([key, value]) => {
+            const matchingSub = templeteSubjects.find((s) => s.id === key || s.name === key)?.name || key;
+            // console.log(matchingSub, "Matching subject for", value)
+            nSubjects[matchingSub] = {
+              ...value,
+            };
+          });
+          // console.log("nsubjects", nSubjects, "nsubjects");
+          // console.log("templateSubjects", parsedData.subjects, "templateSubjects");
           setFormData({
-            subjects: parsedData.subjects,
+            subjects: nSubjects,
             behaviouralSkills: parsedData.behaviouralSkills || {},
             psychomotorSkills: parsedData.psychomotorSkills || {},
             attendance: parsedData.attendance || {},
@@ -349,13 +361,13 @@ const EditResults = ()=> {
         categories: categories.map((category: Category) => {
           const items = hasSkills
             ? [
-                ...(category.defaultSkills || []),
-                ...(category.customSkills || []),
-              ]
+              ...(category.defaultSkills || []),
+              ...(category.customSkills || []),
+            ]
             : [
-                ...(category.defaultSubjects || []),
-                ...(category.customSubjects || []),
-              ];
+              ...(category.defaultSubjects || []),
+              ...(category.customSubjects || []),
+            ];
 
           return {
             id: category.id,
@@ -401,7 +413,7 @@ const EditResults = ()=> {
         (hasSkills
           ? (cat.defaultSkills?.length || 0) + (cat.customSkills?.length || 0)
           : (cat.defaultSubjects?.length || 0) +
-            (cat.customSubjects?.length || 0)),
+          (cat.customSubjects?.length || 0)),
       0
     );
 
@@ -537,13 +549,13 @@ const EditResults = ()=> {
             categories?.map((category: Category) => {
               const items = hasSkills
                 ? [
-                    ...(category.defaultSkills || []),
-                    ...(category.customSkills || []),
-                  ]
+                  ...(category.defaultSkills || []),
+                  ...(category.customSkills || []),
+                ]
                 : [
-                    ...(category.defaultSubjects || []),
-                    ...(category.customSubjects || []),
-                  ];
+                  ...(category.defaultSubjects || []),
+                  ...(category.customSubjects || []),
+                ];
 
               return (
                 <div
@@ -675,7 +687,7 @@ const EditResults = ()=> {
                       {templateData.structure.subjects.map(
                         (sub: { id: string; name: string }, idx: number) => {
                           const subjectState =
-                            formData.subjects?.[sub.id] || {
+                            formData.subjects?.[sub.name] || {
                               midterm: "",
                               classwork: "",
                               homework: "",
@@ -708,7 +720,7 @@ const EditResults = ()=> {
                               ...prev,
                               subjects: {
                                 ...prev.subjects,
-                                [sub.id]: updated,
+                                [sub.name]: updated,
                               },
                             }));
                           };
@@ -716,9 +728,8 @@ const EditResults = ()=> {
                           return (
                             <tr
                               key={sub.id}
-                              className={`border-b border-gray-100 hover:bg-[var(--bg-light)] transition-colors ${
-                                idx % 2 === 0 ? "bg-white" : "bg-gray-50/50"
-                              }`}
+                              className={`border-b border-gray-100 hover:bg-[var(--bg-light)] transition-colors ${idx % 2 === 0 ? "bg-white" : "bg-gray-50/50"
+                                }`}
                             >
                               <td className="p-3 font-semibold text-[var(--text-dark)]">
                                 {sub.name}
@@ -930,9 +941,8 @@ const EditResults = ()=> {
                           value={value}
                           onChange={(e) => update(e.target.value)}
                           className="w-full border border-gray-200 px-4 py-3 rounded-xl outline-none focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary)]/20 transition-all resize-none"
-                          placeholder={`Write ${
-                            key === "teacher" ? "teacher's" : "head teacher's"
-                          } comment...`}
+                          placeholder={`Write ${key === "teacher" ? "teacher's" : "head teacher's"
+                            } comment...`}
                         />
                       </div>
                     );
@@ -959,7 +969,7 @@ const EditResults = ()=> {
               ).map(({ key, label }) => {
                 const value =
                   formData.attendance?.[
-                    key as "schoolOpen" | "present" | "absent"
+                  key as "schoolOpen" | "present" | "absent"
                   ] || "";
 
                 const update = (val: string): void => {
