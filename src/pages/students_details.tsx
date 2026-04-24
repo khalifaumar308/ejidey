@@ -13,12 +13,12 @@ import {
   Trash2,
   MessageSquare,
   Plus,
-  Download,
   Clock,
   Power,
   CheckCircle,
   Upload,
   Send,
+  Trash,
 } from "lucide-react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useFetchSecondaryResultsForStudent, useFetchStudentById } from "../services/queries";
@@ -29,6 +29,7 @@ import {
   useUploadStudentPictureMutation,
   useUpdateStudentMutation,
   useReleaseResultMutation,
+  useDeleteResultMutation,
 } from "../services/mutation";
 import { hasPermission } from "../lib/permissions";
 
@@ -50,6 +51,7 @@ const StudentDetails = () => {
   const { data: studentQuery, isLoading } = useFetchStudentById(id || "");
   const { data: secondaryResultsData, isLoading: isSecondaryResultsLoading } = useFetchSecondaryResultsForStudent({ studentId: id || "" });
   const { mutate: releaseResult, isPending: isReleasing } = useReleaseResultMutation();
+  const { mutate: deleteResult, isPending: isDeleting } = useDeleteResultMutation();
   // Edit modal state
   const [editedData, setEditedData] = useState({
     name: "",
@@ -183,6 +185,7 @@ const StudentDetails = () => {
     }
   };
   // const page = studentData?.classId.level === "Secondary"? 'create-secondary-result' : 'create-result';
+  console.log(studentData, "rst")
   return (
     <section className="w-full p-4 md:p-6 bg-[var(--bg-light)] h-[90vh] overflow-y-auto">
       {/* Back Button */}
@@ -582,7 +585,6 @@ const StudentDetails = () => {
                     </button>
                   )}
               </div>
-
               {/* Results List */}
               <div className="space-y-4 h-[40vh] overflow-y-auto custom-scroll">
                 {(studentData?.classId?.level !== "Secondary" && studentData.results.length > 0) ? (
@@ -619,14 +621,14 @@ const StudentDetails = () => {
                           <div className="flex items-center gap-2 text-[var(--text-gray)]">
                             <User size={14} />
                             <span>
-                              Teacher: {result.resultId.teacherId.name}
+                              Teacher: {result.resultId?.teacherId.name}
                             </span>
                           </div>
                           <div className="flex items-center gap-2 text-[var(--text-gray)]">
                             <Calendar size={14} />
                             <span>
                               {new Date(
-                                result.resultId.createdAt
+                                result.resultId?.createdAt
                               ).toLocaleDateString()}
                             </span>
                           </div>
@@ -637,7 +639,7 @@ const StudentDetails = () => {
                           <button
                             onClick={() =>
                               navigate(
-                                `/Students/${id}/report_card/${result.resultId._id}`
+                                `/Students/${id}/report_card/${result.resultId?._id}`
                               )
                             }
                             className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition-all font-medium text-sm"
@@ -666,9 +668,20 @@ const StudentDetails = () => {
                             <Edit size={16} />
                             Edit Result
                           </a>
-                          <button className="flex items-center justify-center gap-2 px-3 py-2 bg-purple-50 text-purple-600 rounded-lg hover:bg-purple-100 transition-all font-medium text-sm">
-                            <Download size={16} />
-                          </button>
+                          {hasPermission({ id: user.id, role: user.role },
+                            "Add:results") && (
+                              <button disabled={isDeleting} onClick={()=>{
+                                deleteResult({
+                                  id:result.resultId._id,
+                                  isSecondary:false,
+                                  studentId: studentData._id
+                                })
+                              }} className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-all font-medium text-sm">
+                                <Trash size={16} />
+                                {!isDeleting ? "Delete" : "Deleting..."}
+                              </button>
+                            )
+                          }
                         </div>
                       </div>
                     )})
@@ -728,7 +741,7 @@ const StudentDetails = () => {
                             //   const link = `/Students/${studentData?._id}/report_card/${rst._id}/Template/${rst.template._id}`
                             //   return navigate(link)
                             // }}
-                            className="cursor-pointer flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition-all font-medium text-sm"
+                            className="cursor-pointer flex-1 flex items-center justify-center gap-1 px-1 py-1 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition-all font-medium text-xs"
                           >
                             <Eye size={16} />
                             View Report
@@ -756,9 +769,22 @@ const StudentDetails = () => {
                               </button>
                             )
                           }
-                          <button className="flex items-center justify-center gap-2 px-3 py-2 bg-purple-50 text-purple-600 rounded-lg hover:bg-purple-100 transition-all font-medium text-sm">
+                          {hasPermission({ id: user.id, role: user.role },
+                            "Add:results") && (
+                              < button disabled={isDeleting} onClick={()=>{
+                                deleteResult({
+                                  id:rst._id,
+                                  isSecondary:true,
+                                  studentId: studentData._id
+                                })
+                              }} className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-all font-medium text-sm">
+                                <Trash size={16} />
+                              </button>
+                            )
+                          }
+                          {/* <button className="flex items-center justify-center gap-2 px-3 py-2 bg-purple-50 text-purple-600 rounded-lg hover:bg-purple-100 transition-all font-medium text-sm">
                             <Download size={16} />
-                          </button>
+                          </button> */}
                         </div>
                       </div>
                     )})

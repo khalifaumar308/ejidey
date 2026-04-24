@@ -516,6 +516,11 @@ export const releaseResult = async (id: string, isSecondary: boolean) => {
   return response.data;
 }
 
+export const deleteResult = async (id: string, studentId:string, isSecondary: boolean) => {
+  const response = await api.delete(`/schools/delete-result/${id}/${isSecondary ? 'secondary' : 'primary'}/${studentId}`);
+  return response.data;
+}
+
 export const updateSchoolById = async (id: string, data: Partial<ISchool>) => {
   console.log("Updating school with ID:", id, "Data:", data);
   const response = await api.put(`/admin/schools/${id}`, data);

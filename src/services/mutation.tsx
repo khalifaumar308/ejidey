@@ -1087,3 +1087,23 @@ export const useReleaseResultMutation = () => {
     }
   });
 };
+
+export const useDeleteResultMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: { id: string, isSecondary: boolean, studentId:string }) => api.deleteResult(data.id, data.studentId, data.isSecondary),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["students"] });
+      toast.success("Result deleted successfully!");
+    },
+    onError: (error) => {
+      const err = error as AxiosError<{ message?: string }>;
+      const message =
+        err.response?.data?.message ||
+        err.response?.data ||
+        err.message ||
+        "Unknown error";
+      toast.error(`Deletion failed: ${message}`);
+    }
+  });
+}
