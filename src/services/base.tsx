@@ -511,6 +511,11 @@ export const fetchSchoolById = async (id: string) => {
   return response.data;
 };
 
+export const releaseResult = async (id: string, isSecondary: boolean) => {
+  const response = await api.patch(`/schools/release-result/${id}/${isSecondary ? 'secondary' : 'primary'}`);
+  return response.data;
+}
+
 export const updateSchoolById = async (id: string, data: Partial<ISchool>) => {
   console.log("Updating school with ID:", id, "Data:", data);
   const response = await api.put(`/admin/schools/${id}`, data);

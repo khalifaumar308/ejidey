@@ -490,9 +490,16 @@ const ResultDetails = () => {
   });
 
   const primaryTotals = isPrimary ? calculatePrimaryTotals() : null;
-
+  console.log("Parsed Result Data:", parsedData);
   return (
     <div className="w-full h-[90vh] overflow-y-auto">
+      <button
+        onClick={() => window.history.back()}
+        className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+      >
+        Back
+      </button>
+
       <PDFViewer width="100%" height="100%">
         <Document>
           <Page size="A4" style={styles.page}>

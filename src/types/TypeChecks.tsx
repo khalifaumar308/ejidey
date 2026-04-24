@@ -236,6 +236,7 @@ export interface StudentResultRef {
   template: studentResultTemplaeRef | null;
   term: string;
   session: string;
+  status: 'draft' | 'published' | 'archived';
 }
 
 export interface StudentResponse {

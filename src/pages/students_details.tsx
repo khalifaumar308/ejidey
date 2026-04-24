@@ -18,6 +18,7 @@ import {
   Power,
   CheckCircle,
   Upload,
+  Send,
 } from "lucide-react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useFetchSecondaryResultsForStudent, useFetchStudentById } from "../services/queries";
@@ -27,6 +28,7 @@ import {
   useActivateStudentMutation,
   useUploadStudentPictureMutation,
   useUpdateStudentMutation,
+  useReleaseResultMutation,
 } from "../services/mutation";
 import { hasPermission } from "../lib/permissions";
 
@@ -47,7 +49,7 @@ const StudentDetails = () => {
   const [showEditModal, setShowEditModal] = useState(false);
   const { data: studentQuery, isLoading } = useFetchStudentById(id || "");
   const { data: secondaryResultsData, isLoading: isSecondaryResultsLoading } = useFetchSecondaryResultsForStudent({ studentId: id || "" });
-  
+  const { mutate: releaseResult, isPending: isReleasing } = useReleaseResultMutation();
   // Edit modal state
   const [editedData, setEditedData] = useState({
     name: "",
@@ -56,7 +58,7 @@ const StudentDetails = () => {
     gender: "",
     admissionYear: "",
   });
-  
+
   const { mutate: updateStudentData, isPending: isUpdating } = useUpdateStudentMutation();
   if (isLoading || isSecondaryResultsLoading) {
     return <div>Loading...</div>;
@@ -90,7 +92,7 @@ const StudentDetails = () => {
       setEditedData({
         name: studentQuery.data.name || "",
         studentId: studentQuery.data.studentId || "",
-        dateOfBirth: studentQuery.data.dateOfBirth 
+        dateOfBirth: studentQuery.data.dateOfBirth
           ? new Date(studentQuery.data.dateOfBirth).toISOString().split('T')[0]
           : "",
         gender: studentQuery.data.gender || "",
@@ -123,7 +125,7 @@ const StudentDetails = () => {
           studentId: editedData.studentId,
           dateOfBirth: editedData.dateOfBirth,
           gender: editedData.gender,
-          admissionYear:editedData.admissionYear,
+          admissionYear: editedData.admissionYear,
         },
       },
       {
@@ -227,8 +229,8 @@ const StudentDetails = () => {
                   </span>
                   <span
                     className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${studentData.active
-                        ? "bg-green-100 text-green-700 border border-green-200"
-                        : "bg-gray-100 text-gray-700 border border-gray-200"
+                      ? "bg-green-100 text-green-700 border border-green-200"
+                      : "bg-gray-100 text-gray-700 border border-gray-200"
                       }`}
                   >
                     {studentData.active ? "Active" : "Inactive"}
@@ -383,57 +385,57 @@ const StudentDetails = () => {
           </div>
 
           {/* Upload Profile Photo Section */}
-          
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-              <h2 className="text-lg font-bold text-[var(--text-dark)] mb-4 flex items-center gap-2">
-                <Upload size={20} className="text-[var(--primary)]" />
-                Profile Photo
-              </h2>
 
-              <div className="space-y-4">
-                {studentData.profilePhoto && (
-                  <div className="relative">
-                    <img
-                      src={studentData.profilePhoto}
-                      alt="Profile"
-                      className="w-full h-40 rounded-lg object-cover border-2 border-gray-200"
-                    />
-                    <div className="absolute inset-0 bg-black/40 rounded-lg opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center">
-                      <button
-                        onClick={() => setShowUploadModal(true)}
-                        className="flex items-center gap-2 px-3 py-2 bg-[var(--primary)] text-white rounded-lg font-medium hover:bg-opacity-90 transition-all"
-                      >
-                        <Upload size={16} />
-                        Change Photo
-                      </button>
-                    </div>
+          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+            <h2 className="text-lg font-bold text-[var(--text-dark)] mb-4 flex items-center gap-2">
+              <Upload size={20} className="text-[var(--primary)]" />
+              Profile Photo
+            </h2>
+
+            <div className="space-y-4">
+              {studentData.profilePhoto && (
+                <div className="relative">
+                  <img
+                    src={studentData.profilePhoto}
+                    alt="Profile"
+                    className="w-full h-40 rounded-lg object-cover border-2 border-gray-200"
+                  />
+                  <div className="absolute inset-0 bg-black/40 rounded-lg opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center">
+                    <button
+                      onClick={() => setShowUploadModal(true)}
+                      className="flex items-center gap-2 px-3 py-2 bg-[var(--primary)] text-white rounded-lg font-medium hover:bg-opacity-90 transition-all"
+                    >
+                      <Upload size={16} />
+                      Change Photo
+                    </button>
                   </div>
-                )}
+                </div>
+              )}
 
-                {!studentData.profilePhoto && (
-                  <div
-                    onClick={() => setShowUploadModal(true)}
-                    className="w-full h-40 border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center cursor-pointer hover:border-[var(--primary)] hover:bg-[var(--primary)]/5 transition-all group"
-                  >
-                    <div className="text-center">
-                      <Upload size={28} className="text-gray-400 mx-auto mb-2 group-hover:text-[var(--primary)]" />
-                      <p className="text-sm font-medium text-gray-600 group-hover:text-[var(--primary)]">
-                        Click to upload profile photo
-                      </p>
-                      <p className="text-xs text-gray-400">PNG, JPG, GIF up to 10MB</p>
-                    </div>
-                  </div>
-                )}
-
-                <button
+              {!studentData.profilePhoto && (
+                <div
                   onClick={() => setShowUploadModal(true)}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-50 text-blue-600 rounded-xl font-medium hover:bg-blue-100 transition-all"
+                  className="w-full h-40 border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center cursor-pointer hover:border-[var(--primary)] hover:bg-[var(--primary)]/5 transition-all group"
                 >
-                  <Upload size={16} />
-                  {studentData.profilePhoto ? "Change Photo" : "Upload Photo"}
-                </button>
-              </div>
+                  <div className="text-center">
+                    <Upload size={28} className="text-gray-400 mx-auto mb-2 group-hover:text-[var(--primary)]" />
+                    <p className="text-sm font-medium text-gray-600 group-hover:text-[var(--primary)]">
+                      Click to upload profile photo
+                    </p>
+                    <p className="text-xs text-gray-400">PNG, JPG, GIF up to 10MB</p>
+                  </div>
+                </div>
+              )}
+
+              <button
+                onClick={() => setShowUploadModal(true)}
+                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-50 text-blue-600 rounded-xl font-medium hover:bg-blue-100 transition-all"
+              >
+                <Upload size={16} />
+                {studentData.profilePhoto ? "Change Photo" : "Upload Photo"}
+              </button>
             </div>
+          </div>
 
           {/* Parent Information */}
           {studentData.parentId && (
@@ -583,9 +585,9 @@ const StudentDetails = () => {
 
               {/* Results List */}
               <div className="space-y-4 h-[40vh] overflow-y-auto custom-scroll">
-                {(studentData?.classId?.level !=="Secondary" && studentData.results.length > 0) ? (
+                {(studentData?.classId?.level !== "Secondary" && studentData.results.length > 0) ? (
                   studentData.results
-                    .map((result: StudentResultRef) => (
+                    .map((result: StudentResultRef) => {return (user.role==="Parent" && result.status !== "published") ?(<></>): (
                       <div
                         key={result.resultId._id}
                         className="border border-gray-200 rounded-xl p-4 hover:border-[var(--primary)] hover:shadow-md transition-all group"
@@ -644,27 +646,36 @@ const StudentDetails = () => {
                             View Report
                           </button>
                           {/* edit-results/:resultId/:studentId */}
-                          {/* <button className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-green-50 text-green-600 rounded-lg hover:bg-green-100 transition-all font-medium text-sm">
-                            <Send size={16} />
-                            Send to Parent
-                          </button> */}
+                          {hasPermission({ id: user.id, role: user.role },
+                            "Add:results") && (
+                              < button disabled={isReleasing} onClick={()=>{
+                                releaseResult({
+                                  id:result.resultId._id,
+                                  isSecondary:false
+                                })
+                              }} className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-green-50 text-green-600 rounded-lg hover:bg-green-100 transition-all font-medium text-sm">
+                                <Send size={16} />
+                                Send to Parent
+                              </button>
+                            )
+                          }
                           <a
-                              href={` edit-results/${result.resultId._id}/${studentData?._id}`}
-                              className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-green-50 text-green-600 rounded-lg hover:bg-green-100 transition-all font-medium text-sm"
-                            >
-                              <Edit size={16} />
-                              Edit Result
-                            </a>
+                            href={` edit-results/${result.resultId._id}/${studentData?._id}`}
+                            className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-green-50 text-green-600 rounded-lg hover:bg-green-100 transition-all font-medium text-sm"
+                          >
+                            <Edit size={16} />
+                            Edit Result
+                          </a>
                           <button className="flex items-center justify-center gap-2 px-3 py-2 bg-purple-50 text-purple-600 rounded-lg hover:bg-purple-100 transition-all font-medium text-sm">
                             <Download size={16} />
                           </button>
                         </div>
                       </div>
-                    ))
+                    )})
                     .reverse()
-                ): secondaryResultsData && secondaryResultsData.data.length > 0 ?(
+                ) : secondaryResultsData && secondaryResultsData.data.length > 0 ? (
                   secondaryResultsData.data
-                    .map((rst) => (
+                    .map((rst) => {return (user.role==="Parent" && rst.status !== "published") ?(<></>):(
                       <div
                         key={rst._id}
                         className="border border-gray-200 rounded-xl p-4 hover:border-[var(--primary)] hover:shadow-md transition-all group"
@@ -703,7 +714,7 @@ const StudentDetails = () => {
                             <Calendar size={14} />
                             <span>
                               {new Date(
-                               rst.createdAt
+                                rst.createdAt
                               ).toLocaleDateString()}
                             </span>
                           </div>
@@ -732,22 +743,27 @@ const StudentDetails = () => {
                               Edit Result
                             </a>
                           )}
-                          {/* {user.role !== "Parent" && (
-                            <>
-                              <button className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-green-50 text-green-600 rounded-lg hover:bg-green-100 transition-all font-medium text-sm">
+                          {hasPermission({ id: user.id, role: user.role },
+                            "Add:results") && (
+                              < button disabled={isReleasing} onClick={()=>{
+                                releaseResult({
+                                  id:rst._id,
+                                  isSecondary:true
+                                })
+                              }} className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-green-50 text-green-600 rounded-lg hover:bg-green-100 transition-all font-medium text-sm">
                                 <Send size={16} />
                                 Send to Parent
                               </button>
-                            </>
-                          )} */}
+                            )
+                          }
                           <button className="flex items-center justify-center gap-2 px-3 py-2 bg-purple-50 text-purple-600 rounded-lg hover:bg-purple-100 transition-all font-medium text-sm">
                             <Download size={16} />
                           </button>
                         </div>
                       </div>
-                    ))
+                    )})
                     .reverse()
-                ): (
+                ) : (
                   <></>
                   // <div className="text-center py-12">
                   //   <FileText

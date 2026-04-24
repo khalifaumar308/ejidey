@@ -1067,3 +1067,23 @@ export const useRemoveStudentFromParentMutation = (parentId: string) => {
     }
   })
 };
+
+export const useReleaseResultMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: { id: string; isSecondary: boolean }) => api.releaseResult(data.id, data.isSecondary),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["students"] });
+      toast.success("Result released successfully!");
+    },
+    onError: (error) => {
+      const err = error as AxiosError<{ message?: string }>;
+      const message =
+        err.response?.data?.message ||
+        err.response?.data ||
+        err.message ||
+        "Unknown error";
+      toast.error(`Release failed: ${message}`);
+    }
+  });
+};
