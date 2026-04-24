@@ -19,10 +19,9 @@ import { calculateSecondaryResult } from "../utils/functions";
 function CreateSecondaryResults() {
   const { id: studentId, classId } = useParams();
   const navigate = useNavigate();
-  const { data: studentQuery, isLoading: studentLoading } = useFetchStudentById(
+  const { data: studentData, isLoading: studentLoading } = useFetchStudentById(
     studentId || ""
   );
-  const studentData = studentQuery?.data;
   const templateId = studentData?.classId?.activeTemplate;
   const { data: templateData, isLoading: templateLoading } =
     useFetchSecondaryTemplateById(templateId || "");
@@ -96,8 +95,13 @@ function CreateSecondaryResults() {
   }
 
 
-  return (studentLoading || templateLoading || classSubjectsLoading) ? (
-    <div>Loading...</div>
+  return (studentLoading || templateLoading || classSubjectsLoading || !studentData) ? (
+    <div className="flex items-center justify-center h-[90vh] overflow-y-auto bg-[var(--bg-light)]">
+      <div className="text-center">
+        <div className="w-16 h-16 border-4 border-[var(--primary)] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+        <p className="text-[var(--text-gray)]">Loading...</p>
+      </div>
+    </div>
   ) : (
     <section className="w-full relative p-4 md:p-6 bg-[var(--bg-light)] h-[90vh] overflow-y-auto">
       <div className="max-w-8xl mx-auto">

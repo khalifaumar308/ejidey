@@ -62,10 +62,9 @@ interface Category {
 const CreateResults = () => {
   const { id: studentId } = useParams();
   const navigate = useNavigate();
-  const { data: studentQuery, isLoading: studentLoading } = useFetchStudentById(
+  const { data: studentData, isLoading: studentLoading } = useFetchStudentById(
     studentId || ""
   );
-  const studentData = studentQuery?.data;
   const templateId = studentData?.classId?.activeTemplate;
   const { data: templateQuery, isLoading: templateLoading } =
     useFetchTemplateById(templateId || "");
@@ -92,7 +91,71 @@ const CreateResults = () => {
     }
   }, [templateData]);
 
-  if (studentLoading || templateLoading) {
+  // Initialize formData with template structure
+  useEffect(() => {
+    if (templateData) {
+      const initialFormData: UnifiedFormData = {};
+
+      const isPrimaryLocal =
+        !!templateData.structure?.subjects &&
+        templateData.templateType === "Primary";
+
+      const hasSkills = templateData.skillCategories?.length > 0;
+      const categoriesLocal: Category[] = hasSkills
+        ? templateData.skillCategories
+        : templateData.subjectCategories;
+
+      if (isPrimaryLocal) {
+        // Initialize subjects
+        initialFormData.subjects = {};
+        templateData.structure.subjects.forEach((sub) => {
+          initialFormData.subjects![sub.id] = {
+            midterm: "",
+            classwork: "",
+            homework: "",
+            exam: "",
+            total: 0,
+            gpa: "",
+          };
+        });
+
+        // Initialize behaviouralSkills
+        initialFormData.behaviouralSkills = {};
+        templateData.structure.behaviouralSkills.forEach((skill) => {
+          initialFormData.behaviouralSkills![skill.id] = "";
+        });
+
+        // Initialize psychomotorSkills
+        initialFormData.psychomotorSkills = {};
+        templateData.structure.psychomotorSkills.forEach((skill) => {
+          initialFormData.psychomotorSkills![skill.id] = "";
+        });
+
+        // Initialize comments
+        initialFormData.comments = {};
+        Object.keys(templateData.structure.comments).forEach((key) => {
+          initialFormData.comments![key] = "";
+        });
+      } else {
+        // For secondary/nursery/midterm
+        initialFormData.dynamic = {};
+        categoriesLocal.forEach((cat) => {
+          initialFormData.dynamic![cat.id] = {};
+        });
+      }
+
+      // Initialize attendance for all templates
+      initialFormData.attendance = {
+        schoolOpen: "",
+        present: "",
+        absent: "",
+      };
+
+      setFormData(initialFormData);
+    }
+  }, [templateData]);
+
+  if (studentLoading || templateLoading || !studentData) {
     return (
       <div className="flex items-center justify-center h-[90vh] overflow-y-auto bg-[var(--bg-light)]">
         <div className="text-center">
@@ -218,11 +281,11 @@ const CreateResults = () => {
       data: JSON.stringify(payloadData),
       term: templateData.termInfo?.term || "",
       session: templateData.termInfo?.session || "",
-      classId: studentData.classId._id,
-      teacherId: studentData.classId.formMaster?._id || "",
+      classId: studentData?.classId._id,
+      teacherId: studentData?.classId.formMaster?._id || "",
     };
 
-    // console.log("FINAL PAYLOAD SENT TO BACKEND:", payload);
+    console.log("FINAL PAYLOAD SENT TO BACKEND:", payload);
 
     addResult(payload, {
       onSuccess: () => navigate(`/students/${studentId}`),

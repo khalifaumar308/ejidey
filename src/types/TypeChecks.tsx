@@ -259,7 +259,6 @@ export interface StudentResponse {
 
   createdAt: string;
   updatedAt: string;
-  __v: number;
 }
 
 // ======================= TEMPLATE TYPES =======================
@@ -528,4 +527,81 @@ export interface Session {
 export interface CurrentTerm {
   term: "first" | "second" | "third";
   session: string;
+}
+
+
+interface FormMaster {
+  _id: string;
+  name: string;
+  email: string;
+}
+
+// Interface for the populated class
+interface StudentClass {
+  _id: string;
+  name: string;
+  section?: string;
+  level: string;
+  activeTemplate?: string;
+  formMaster?: FormMaster;
+}
+
+// Interface for teacher in result
+interface TeacherInfo {
+  _id: string;
+  name: string;
+  email: string;
+}
+
+// Interface for template in result
+interface TemplateInfo {
+  _id: string;
+  templateName: string;
+  templateType: string;
+}
+
+// Interface for individual result reference
+export interface StudentResultItem {
+  resultId: {
+    _id: string;
+    teacherId: TeacherInfo;
+    createdAt: string;
+  };
+  template: TemplateInfo;
+  term: string;
+  session: string;
+  status: 'draft' | 'published' | 'archived';
+}
+
+// Interface for parent information
+interface ParentInfo {
+  _id: string;
+  name: string;
+  email: string;
+  phone?: string;
+}
+
+// Main Student interface returned by getStudentById
+export interface GetStudentByIdResponse {
+  _id: string;
+  name: string;
+  gender: "Male" | "Female" | "Other";
+  dateOfBirth: string;
+  active?: boolean;
+  profilePhoto?: string;
+  schoolId: string;
+  studentId: string;
+  admissionYear: string;
+  classId: StudentClass;
+  parentId?: ParentInfo;
+  results: StudentResultItem[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+// Full API Response interface
+export interface GetStudentByIdApiResponse {
+  success: boolean;
+  message: string;
+  data: GetStudentByIdResponse;
 }

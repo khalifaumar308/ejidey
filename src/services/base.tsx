@@ -16,6 +16,7 @@ import type {
   ICurrentUser,
   ISchool,
   IClassSubject,
+  GetStudentByIdApiResponse,
 } from "../types/TypeChecks";
 import type { ISecondaryStudentResultInput, ISecondaryStudentResult, ISecondaryStudentResultPopulated, ISecondaryTemplate, ISecondaryTemplateInput } from "../types/secondaryTemplateTypes";
 const api = axios.create({
@@ -236,8 +237,8 @@ export const updateStudentById = async (
   return response.data;
 }
 export const fetchStudentsById = async (id: string) => {
-  const response = await api.get(`/students/${id}`);
-  return response.data;
+  const response = await api.get<GetStudentByIdApiResponse>(`/students/${id}`);
+  return response.data.data;
 };
 export const assignClassToStudent = async (id: string, classId: string) => {
   const response = await api.patch(`/students/${id}/assign-class`, { classId });

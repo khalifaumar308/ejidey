@@ -1,7 +1,6 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, useEffect } from "react";
-import type { JSX } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
@@ -96,7 +95,7 @@ interface ParsedResultData {
   }>;
 }
 
-const EditResults = (): JSX.Element => {
+const EditResults = ()=> {
   const { resultId, studentId } = useParams<{
     resultId: string;
     studentId: string;
@@ -116,10 +115,9 @@ const EditResults = (): JSX.Element => {
     | undefined;
 
   // Fetch student data
-  const { data: studentQuery, isLoading: studentLoading } = useFetchStudentById(
+  const { data: studentData, isLoading: studentLoading } = useFetchStudentById(
     studentId || ""
   );
-  const studentData = studentQuery?.data;
 
   // Fetch template data
   const { data: templateQuery, isLoading: templateLoading, refetch } =
@@ -198,7 +196,7 @@ const EditResults = (): JSX.Element => {
   }, [templateData]);
 
   // Determine if loading
-  const isLoading = resultLoading || templateLoading || studentLoading;
+  const isLoading = resultLoading || templateLoading || studentLoading || !studentData;
 
   // Show error state
   if (resultError) {

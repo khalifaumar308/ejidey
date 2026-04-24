@@ -55,10 +55,10 @@ function EditSecondaryResult(){
 
   // Fetch student data
   const {
-    data: studentQuery,
+    data: studentData,
     isLoading: studentLoading,
   } = useFetchStudentById(existingResult?.studentId || "");
-  const studentData = studentQuery?.data;
+  // const studentData = studentQuery?.data;
 
   // Fetch template data
   const templateId = existingResult?.template._id || "";

@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useFetchSecondaryResultsForStudent, useFetchStudentById } from "../services/queries";
-import type { StudentResultRef } from "../types/TypeChecks";
+import type { StudentResultItem } from "../types/TypeChecks";
 import {
   useDeleteStudentMutation,
   useActivateStudentMutation,
@@ -48,8 +48,8 @@ const StudentDetails = () => {
   const [uploadingFile, setUploadingFile] = useState<File | null>(null);
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
-  const { data: studentQuery, isLoading } = useFetchStudentById(id || "");
-  const { data: secondaryResultsData, isLoading: isSecondaryResultsLoading } = useFetchSecondaryResultsForStudent({ studentId: id || "" });
+  const { data: studentData, isLoading } = useFetchStudentById(id || "");
+  const { data: secondaryResultsData } = useFetchSecondaryResultsForStudent({ studentId: id || "" });
   const { mutate: releaseResult, isPending: isReleasing } = useReleaseResultMutation();
   const { mutate: deleteResult, isPending: isDeleting } = useDeleteResultMutation();
   // Edit modal state
@@ -62,10 +62,18 @@ const StudentDetails = () => {
   });
 
   const { mutate: updateStudentData, isPending: isUpdating } = useUpdateStudentMutation();
-  if (isLoading || isSecondaryResultsLoading) {
-    return <div>Loading...</div>;
+  
+  if (isLoading || !studentData) {
+    return (
+      <div className="flex items-center justify-center h-[90vh] overflow-y-auto bg-[var(--bg-light)]">
+        <div className="text-center">
+          <div className="w-16 h-16 border-4 border-[var(--primary)] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-[var(--text-gray)]">Loading...</p>
+        </div>
+      </div>
+    );
   }
-  const studentData = studentQuery.data || {};
+  
   const getInitials = (name: string) => {
     return name
       .split(" ")
@@ -90,15 +98,15 @@ const StudentDetails = () => {
 
   const handleEditClick = () => {
     // Initialize editedData with current student data when opening modal
-    if (studentQuery.data) {
+    if (studentData) {
       setEditedData({
-        name: studentQuery.data.name || "",
-        studentId: studentQuery.data.studentId || "",
-        dateOfBirth: studentQuery.data.dateOfBirth
-          ? new Date(studentQuery.data.dateOfBirth).toISOString().split('T')[0]
+        name: studentData.name || "",
+        studentId: studentData.studentId || "",
+        dateOfBirth: studentData.dateOfBirth
+          ? new Date(studentData.dateOfBirth).toISOString().split('T')[0]
           : "",
-        gender: studentQuery.data.gender || "",
-        admissionYear: studentQuery.data.admissionYear?.toString() || "",
+        gender: studentData.gender || "",
+        admissionYear: studentData.admissionYear?.toString() || "",
       });
     }
     setShowEditModal(true);
@@ -121,7 +129,7 @@ const StudentDetails = () => {
   const handleSaveStudentDetails = () => {
     updateStudentData(
       {
-        id: studentData._id,
+        id: studentData?._id || "",
         data: {
           name: editedData.name,
           studentId: editedData.studentId,
@@ -589,7 +597,7 @@ const StudentDetails = () => {
               <div className="space-y-4 h-[40vh] overflow-y-auto custom-scroll">
                 {(studentData?.classId?.level !== "Secondary" && studentData.results.length > 0) ? (
                   studentData.results
-                    .map((result: StudentResultRef) => {return (user.role==="Parent" && result.status !== "published") ?(<></>): (
+                    .map((result: StudentResultItem) => {return (user.role==="Parent" && result.status !== "published") ?(<></>): (
                       <div
                         key={result.resultId._id}
                         className="border border-gray-200 rounded-xl p-4 hover:border-[var(--primary)] hover:shadow-md transition-all group"
