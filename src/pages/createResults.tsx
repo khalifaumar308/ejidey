@@ -73,7 +73,7 @@ const CreateResults = () => {
     studentId || ""
   );
 
-  // console.log("Template Data:", templateData);
+  console.log("Template Data:", templateData);
 
   // State for form data
   const [formData, setFormData] = useState<UnifiedFormData>({});
@@ -109,11 +109,11 @@ const CreateResults = () => {
         // Initialize subjects
         initialFormData.subjects = {};
         templateData.structure.subjects.forEach((sub) => {
-          initialFormData.subjects![sub.id] = {
-            midterm: "",
-            classwork: "",
-            homework: "",
-            exam: "",
+          initialFormData.subjects![sub.name] = {
+            midterm: "0",
+            classwork: "0",
+            homework: "0",
+            exam: "0",
             total: 0,
             gpa: "",
           };
@@ -122,13 +122,13 @@ const CreateResults = () => {
         // Initialize behaviouralSkills
         initialFormData.behaviouralSkills = {};
         templateData.structure.behaviouralSkills.forEach((skill) => {
-          initialFormData.behaviouralSkills![skill.id] = "";
+          initialFormData.behaviouralSkills![skill.id] = "F";
         });
 
         // Initialize psychomotorSkills
         initialFormData.psychomotorSkills = {};
         templateData.structure.psychomotorSkills.forEach((skill) => {
-          initialFormData.psychomotorSkills![skill.id] = "";
+          initialFormData.psychomotorSkills![skill.id] = "F";
         });
 
         // Initialize comments
@@ -241,6 +241,7 @@ const CreateResults = () => {
 
     if (isPrimary) {
       // PRIMARY TEMPLATE PAYLOAD
+      console.log("Submitting primary template data", formData.subjects);
       payloadData = {
         subjects: formData.subjects || {},
         behaviouralSkills: formData.behaviouralSkills || {},
@@ -275,7 +276,7 @@ const CreateResults = () => {
         comments: comments,
       };
     }
-
+    console.log(payloadData, "Payload Data before submission");
     const payload = {
       template: templateData._id,
       data: JSON.stringify(payloadData),
@@ -285,7 +286,7 @@ const CreateResults = () => {
       teacherId: studentData?.classId.formMaster?._id || "",
     };
 
-    console.log("FINAL PAYLOAD SENT TO BACKEND:", payload);
+    // console.log("FINAL PAYLOAD SENT TO BACKEND:", payload);
 
     addResult(payload, {
       onSuccess: () => navigate(`/students/${studentId}`),
