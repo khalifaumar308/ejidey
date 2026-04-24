@@ -15,6 +15,7 @@ import {
   FileSignature,
   Eye,
   EyeOff,
+  Loader,
 } from "lucide-react";
 import { useChangePasswordMutation } from "../services/mutation";
 import { toast } from "react-hot-toast";
@@ -38,6 +39,8 @@ const ProfilePage = () => {
   const [disablePasswordField] = useState(true);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [isChangingPassword, setIsChangingPassword] = useState(false);
+  const [isUploadingProfilePhoto, setIsUploadingProfilePhoto] = useState(false);
+  const [isUploadingSignature, setIsUploadingSignature] = useState(false);
   const user = userquery?.data;
   const [formData, setFormData] = useState({
     name: "",
@@ -103,6 +106,7 @@ const ProfilePage = () => {
   ) => {
     const file = event.target.files?.[0];
     if (!file) return;
+    setIsUploadingProfilePhoto(true);
     const payload = { file, userId: id!, type: "profilePhoto" };
     // console.log("Uploading profile photo with payload:", payload);
 
@@ -112,28 +116,37 @@ const ProfilePage = () => {
           ...prev,
           profilePhoto: data.imageUrl,
         }));
+        setIsUploadingProfilePhoto(false);
+      },
+      onError: () => {
+        setIsUploadingProfilePhoto(false);
       },
     });
   };
 
-  // const handleSignatureUpload = (
-  //   event: React.ChangeEvent<HTMLInputElement>
-  // ) => {
-  //   const file = event.target.files?.[0];
-  //   if (!file) return;
+  const handleSignatureUpload = (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setIsUploadingSignature(true);
 
-  //   uploadImage(
-  //     { file, userId: id!, type: "signature" },
-  //     {
-  //       onSuccess: (data) => {
-  //         setFormData((prev) => ({
-  //           ...prev,
-  //           signature: data.imageUrl,
-  //         }));
-  //       },
-  //     }
-  //   );
-  // };
+    uploadImage(
+      { file, userId: id!, type: "signature" },
+      {
+        onSuccess: (data) => {
+          setFormData((prev) => ({
+            ...prev,
+            signature: data.imageUrl,
+          }));
+          setIsUploadingSignature(false);
+        },
+        onError: () => {
+          setIsUploadingSignature(false);
+        },
+      }
+    );
+  };
 
   if (isLoading) {
     return <div className="p-6">Loading profile...</div>;
@@ -195,14 +208,19 @@ const ProfilePage = () => {
                       />
                       <button
                         type="button"
+                        disabled={isUploadingProfilePhoto}
                         onClick={() => {
                           document
                             .getElementById("profileUploadInput")
                             ?.click();
                         }}
-                        className="absolute bottom-2 right-2 bg-white p-2 rounded-lg shadow-lg hover:bg-[var(--bg-light)] transition-colors"
+                        className="absolute bottom-2 right-2 bg-white p-2 rounded-lg shadow-lg hover:bg-[var(--bg-light)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                       >
-                        <Camera size={16} className="text-[var(--primary)]" />
+                        {isUploadingProfilePhoto ? (
+                          <Loader size={16} className="text-[var(--primary)] animate-spin" />
+                        ) : (
+                          <Camera size={16} className="text-[var(--primary)]" />
+                        )}
                       </button>
                     </>
                   )}
@@ -503,12 +521,38 @@ const ProfilePage = () => {
                 )}
 
                 {isEditing && (
-                  <button className="w-full flex items-center justify-center gap-2 px-4 py-3 border-2 border-[var(--primary)] text-[var(--primary)] rounded-xl font-medium hover:bg-[var(--primary)] hover:text-white transition-all">
-                    <Camera size={18} />
-                    {formData.signature
-                      ? "Change Signature"
-                      : "Upload Signature"}
-                  </button>
+                  <>
+                    <input
+                      id="signatureUploadInput"
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={handleSignatureUpload}
+                    />
+                    <button
+                      disabled={isUploadingSignature}
+                      onClick={() => {
+                        document
+                          .getElementById("signatureUploadInput")
+                          ?.click();
+                      }}
+                      className="w-full flex items-center justify-center gap-2 px-4 py-3 border-2 border-[var(--primary)] text-[var(--primary)] rounded-xl font-medium hover:bg-[var(--primary)] hover:text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {isUploadingSignature ? (
+                        <>
+                          <Loader size={18} className="animate-spin" />
+                          Uploading...
+                        </>
+                      ) : (
+                        <>
+                          <Camera size={18} />
+                          {formData.signature
+                            ? "Change Signature"
+                            : "Upload Signature"}
+                        </>
+                      )}
+                    </button>
+                  </>
                 )}
 
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
