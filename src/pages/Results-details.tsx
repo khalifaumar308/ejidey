@@ -910,6 +910,35 @@ const ResultDetails = () => {
                     })}
                   </View>
                 ))}
+
+                {/* Attendance for Nursery/Midterm/Custom templates */}
+                {attendance.schoolOpen && (
+                  <>
+                    <View style={styles.sectionHeader}>
+                      <Text>ATTENDANCE RECORD</Text>
+                    </View>
+                    <View style={styles.attendanceBox}>
+                      <View style={styles.attendanceItem}>
+                        <Text style={styles.attendanceLabel}>School Days</Text>
+                        <Text style={styles.attendanceValue}>
+                          {attendance.schoolOpen}
+                        </Text>
+                      </View>
+                      <View style={styles.attendanceItem}>
+                        <Text style={styles.attendanceLabel}>Present</Text>
+                        <Text style={styles.attendanceValue}>
+                          {attendance.present}
+                        </Text>
+                      </View>
+                      <View style={styles.attendanceItem}>
+                        <Text style={styles.attendanceLabel}>Absent</Text>
+                        <Text style={styles.attendanceValue}>
+                          {attendance.absent}
+                        </Text>
+                      </View>
+                    </View>
+                  </>
+                )}
               </>
             )}
 
