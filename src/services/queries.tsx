@@ -243,3 +243,11 @@ export const useFetchClassSubjects = (classId: string) => {
     enabled: !!classId,
   });
 };
+
+export const useFetchReportCardMedia = (classId: string) => {
+  return useQuery({
+    queryKey: ["report-card-media", classId],
+    queryFn: () => api.getReportCardMedia(classId),
+    enabled: !!classId,
+  });
+}

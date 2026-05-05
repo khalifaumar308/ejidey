@@ -1,5 +1,5 @@
 import { useParams } from "react-router-dom";
-import { useFetchStudentResult } from "../services/queries";
+import { useFetchReportCardMedia, useFetchStudentResult } from "../services/queries";
 import {
   Document,
   Page,
@@ -38,12 +38,16 @@ const ResultDetails = () => {
     resultId || ""
   );
 
-  if (isLoading)
+  const { data:reportCardMedia, isLoading: isReportCardMediaLoading, } = useFetchReportCardMedia(id || "");
+
+
+  if (isLoading || !resultDataQuery || isReportCardMediaLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
       </div>
-    );
+    )
+  };
   const resultData = resultDataQuery?.data;
   const parsedData = JSON.parse(resultData?.data || "{}");
   const student = resultData?.studentId;
@@ -70,12 +74,6 @@ const ResultDetails = () => {
   const gradingScale =
     template?.gradingScale || template?.structure.gradingSystem || {};
 
-  // School Information
-  // const schoolInfo = {
-  //   name: "EJIDEY SCHOOL",
-  //   address: "5, Fasehun Close, Off Nathan Street, Surulere, Lagos",
-  //   logo: template?.media?.schoolLogo || "/src/assets/logo.png",
-  // };
 
   // Calculate age
   const calculateAge = (dob: string) => {
@@ -980,6 +978,10 @@ const ResultDetails = () => {
               <View style={styles.signatureRow}>
                 <View style={styles.signatureBox}>
                   <Text style={styles.signatureLabel}>Teacher's Signature</Text>
+                  <Image
+                    source={{ uri: reportCardMedia?.data?.teacherSignature }}
+                    style={{ width: 80, height: 40, marginTop: 5, objectFit: "contain" }}
+                  />
                   <View style={styles.signatureLine} />
                   <Text style={styles.signatureName}>{teacher?.name}</Text>
                 </View>
@@ -987,6 +989,10 @@ const ResultDetails = () => {
                   <Text style={styles.signatureLabel}>
                     Principal's Signature
                   </Text>
+                  <Image
+                    source={{ uri: reportCardMedia?.data?.schoolSignature }}
+                    style={{ width: 80, height: 40, marginTop: 5, objectFit: "contain" }}
+                  />
                   <View style={styles.signatureLine} />
                 </View>
               </View>

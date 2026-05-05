@@ -16,7 +16,11 @@ interface ISecondaryPDFTemplateProps {
   result: ISecondaryStudentResultPopulated;
   studentClass: StudentClassRef;
   schoolInfo: ISchool;
-  template: ISecondaryTemplate
+  template: ISecondaryTemplate;
+  media?: {
+    teacherSignature?: string;
+    schoolSignature?: string;
+  };
 }
 
 const calculateAge = (dob: string) => {
@@ -40,7 +44,7 @@ const formatLabel = (key: string) => {
     .trim();
 };
 
-const SecondaryPDFTemplate = ({ student, studentClass, result, schoolInfo, template }: ISecondaryPDFTemplateProps) => {
+const SecondaryPDFTemplate = ({ student, studentClass, result, schoolInfo, template, media }: ISecondaryPDFTemplateProps) => {
   // PDF Styles
   const styles = StyleSheet.create({
     page: {
@@ -806,6 +810,10 @@ const SecondaryPDFTemplate = ({ student, studentClass, result, schoolInfo, templ
           <View style={styles.signatureRow}>
             <View style={styles.signatureBox}>
               <Text style={styles.signatureLabel}>Teacher's Signature</Text>
+              <Image
+                source={{ uri: media?.teacherSignature }}
+                style={{ width: 80, height: 40, marginTop: 5, objectFit: "contain" }}
+              />
               <View style={styles.signatureLine} />
               {/* <Text style={styles.signatureName}>{teacher?.name}</Text> */}
             </View>
@@ -813,6 +821,10 @@ const SecondaryPDFTemplate = ({ student, studentClass, result, schoolInfo, templ
               <Text style={styles.signatureLabel}>
                 Principal's Signature
               </Text>
+              <Image
+                source={{ uri: media?.schoolSignature }}
+                style={{ width: 80, height: 40, marginTop: 5, objectFit: "contain" }}
+              />
               <View style={styles.signatureLine} />
             </View>
           </View>

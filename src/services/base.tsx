@@ -56,6 +56,14 @@ api.interceptors.request.use(
 // );
 
 // Loging all requests and responses
+
+export const getReportCardMedia = async (classId: string) => {
+  const response = await api.get<{success: boolean, message: string, data?: {
+    schoolSignature: string, teacherSignature: string
+  }}>(`/users/report-card-media?classId=${classId}`);
+  return response.data;
+}
+
 export const login = async (email: string, password: string) => {
   const response = await api.post("/users/login", {
     email,
