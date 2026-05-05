@@ -37,6 +37,12 @@ export const useLoginMutation = () => {
         // console.log("innnnnnnnnnnnn")
         return navigate('/super-admin/dashboard')
       }
+      if (role === "Parent") {
+        navigate('/parent-dashboard')
+      }
+      if(role === "Teacher"){
+        navigate('/teacher-dashboard')
+      }
       return navigate('/dashboard')
     },
   });
