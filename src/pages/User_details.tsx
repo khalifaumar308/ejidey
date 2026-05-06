@@ -662,7 +662,6 @@ const Userdetails = () => {
               <div className="space-y-2 max-h-96 overflow-y-auto">
                 {studentsData && studentsData.data && studentsData.data.length > 0 ? (
                   studentsData.data
-                    .filter((student: any) => !student.parentId) // Only unassigned students
                     .map((student: any) => (
                       <div
                         key={student._id}
