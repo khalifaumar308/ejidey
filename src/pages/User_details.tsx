@@ -20,20 +20,22 @@ import {
   Check,
 } from "lucide-react";
 import { useFetchUserById, useFetchStudents } from "../services/queries";
-import { useAssignStudentToParentMutation, useRemoveStudentFromParentMutation } from "../services/mutation";
+import { useAssignStudentToParentMutation, useRemoveStudentFromParentMutation,useUpdateUserMutation } from "../services/mutation";
 import DeleteUserModal from "../ui/deleteUserModal";
 
 const Userdetails = () => {
   const { id } = useParams();
 
   const [isEditing, setIsEditing] = useState(false);
+  const [editedName, setEditedName] = useState<string>("");
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showAssignModal, setShowAssignModal] = useState(false);
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
   const [showRemoveModal, setShowRemoveModal] = useState(false);
   const [studentToRemove, setStudentToRemove] = useState<{ id: string; name: string } | null>(null);
   const removeMutation = useRemoveStudentFromParentMutation(id || "")
-  
+  const updateUserMutation = useUpdateUserMutation(id || "");
+
   const { data: userdatafromQuery, isLoading } = useFetchUserById(id as string);
   const { data: studentsData } = useFetchStudents();
   const assignMutation = useAssignStudentToParentMutation();
@@ -72,6 +74,10 @@ const Userdetails = () => {
   };
 
   const handleSave = () => {
+    // Update userData with the edited name
+    updateUserMutation.mutate({
+      name: editedName,
+    });
     // console.log("Saving user data:", userData);
     setIsEditing(false);
   };
@@ -167,9 +173,19 @@ const Userdetails = () => {
 
               {/* Name and Role */}
               <div className="text-center md:text-left">
-                <h1 className="text-2xl md:text-3xl font-bold text-[var(--text-dark)] mb-2">
-                  {userData.name}
-                </h1>
+                {isEditing ? (
+                  <input
+                    type="text"
+                    value={editedName}
+                    onChange={(e) => setEditedName(e.target.value)}
+                    className="text-2xl md:text-3xl font-bold text-[var(--text-dark)] mb-2 px-3 py-2 border border-gray-200 rounded-lg outline-none focus:border-[var(--primary)] transition-all w-full"
+                    placeholder="Enter name"
+                  />
+                ) : (
+                  <h1 className="text-2xl md:text-3xl font-bold text-[var(--text-dark)] mb-2">
+                    {userData.name}
+                  </h1>
+                )}
                 <span
                   className={`inline-flex text-xs items-center px-3 py-1 rounded-full text-sm font-medium border ${getRoleBadgeColor(
                     userData.role
@@ -186,7 +202,10 @@ const Userdetails = () => {
               {isEditing ? (
                 <>
                   <button
-                    onClick={() => setIsEditing(false)}
+                    onClick={() => {
+                      setIsEditing(false);
+                      setEditedName(userData.name);
+                    }}
                     className="flex items-center gap-2 px-4 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[var(--text-dark)] font-medium hover:bg-[var(--bg-light)] transition-all"
                   >
                     <X size={18} />
@@ -203,7 +222,10 @@ const Userdetails = () => {
               ) : (
                 <>
                   <button
-                    onClick={() => setIsEditing(true)}
+                    onClick={() => {
+                      setIsEditing(true);
+                      setEditedName(userData.name);
+                    }}
                     className="flex items-center gap-2 px-4 py-2.5 bg-blue-50 text-blue-600 rounded-xl font-medium hover:bg-blue-100 transition-all"
                   >
                     <Edit className="w-4 h-4" />
