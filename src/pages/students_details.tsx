@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState } from "react";
 import {
   ArrowLeft,
@@ -193,7 +194,7 @@ const StudentDetails = () => {
     }
   };
   // const page = studentData?.classId.level === "Secondary"? 'create-secondary-result' : 'create-result';
-  console.log(studentData, "rst")
+  // console.log(studentData?.results, "rst")
   return (
     <section className="w-full p-4 md:p-6 bg-[var(--bg-light)] h-[90vh] overflow-y-auto">
       {/* Back Button */}
@@ -597,7 +598,7 @@ const StudentDetails = () => {
               <div className="space-y-4 h-[40vh] overflow-y-auto custom-scroll">
                 {(studentData?.classId?.level !== "Secondary" && studentData.results.length > 0) ? (
                   studentData.results
-                    .map((result: StudentResultItem) => {return (user.role==="Parent" && result.status !== "published") ?(<></>): (
+                    .map((result: StudentResultItem) => {return (user.role==="Parent" && (result.resultId as any).status !== "published") ?(<></>): (
                       <div
                         key={result.resultId._id}
                         className="border border-gray-200 rounded-xl p-4 hover:border-[var(--primary)] hover:shadow-md transition-all group"
@@ -696,7 +697,7 @@ const StudentDetails = () => {
                     .reverse()
                 ) : secondaryResultsData && secondaryResultsData.data.length > 0 ? (
                   secondaryResultsData.data
-                    .map((rst) => {return (user.role==="Parent" && rst.status !== "published") ?(<></>):(
+                    .map((rst) => {return (user.role==="Parent" && (rst.status) !== "published") ?(<></>):(
                       <div
                         key={rst._id}
                         className="border border-gray-200 rounded-xl p-4 hover:border-[var(--primary)] hover:shadow-md transition-all group"

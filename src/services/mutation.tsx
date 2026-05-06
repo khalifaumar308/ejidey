@@ -32,16 +32,16 @@ export const useLoginMutation = () => {
       const accent = data?.user?.accentColor || data?.school?.accentColor;
       if (accent) applyAccent(accent);
       const role = data?.user?.role || ""
-      // console.log(role, "roleeee")
+      console.log(role, "roleeee")
       if (role === "SuperAdmin") {
         // console.log("innnnnnnnnnnnn")
         return navigate('/super-admin/dashboard')
       }
       if (role === "Parent") {
-        navigate('/parent-dashboard')
+        return navigate('/parent-dashboard')
       }
       if(role === "Teacher"){
-        navigate('/teacher-dashboard')
+        return navigate('/teacher-dashboard')
       }
       return navigate('/dashboard')
     },
